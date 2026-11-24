@@ -1,0 +1,10 @@
+# Line endings: LF in the repository and in the working copy, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Binary files
+*.ttf binary
+*.png binary
+*.pdf binary
+*.xlsx binary
+*.parquet binary
+*.gpkg binary
