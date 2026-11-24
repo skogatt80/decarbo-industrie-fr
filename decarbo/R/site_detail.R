@@ -78,9 +78,9 @@ internal_projects <- function(projects) {
   if (is.null(projects)) return(NULL)
   p <- projects[!is.na(projects$site_id), , drop = FALSE]
   if (nrow(p) == 0) return(NULL)
-  ref <- ifelse(is_blank(p$project_ref), seq_len(nrow(p)), p$project_ref)
+  ids <- p$project_id %||% make.unique(safe_id(paste0("int-", p$project_ref)), sep = "-")
   out <- data.frame(
-    project_id = make.unique(safe_id(paste0("int-", ref)), sep = "-"), site_id = p$site_id,
+    project_id = ids, site_id = p$site_id,
     source = "Interne",
     title = ifelse(is_blank(p$process), "Procédé non renseigné", p$process),
     lever = p$process, scheme = column_or_na(p, "aid_fr_name"), date = NA_character_,

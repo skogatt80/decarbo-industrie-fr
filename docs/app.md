@@ -30,7 +30,8 @@ vigueur ou SNBC 3 provisoire) se choisissent en haut de page, au-dessus de tous 
 | Sites | carte filtrable (périmètre, filière, sites actifs), couleur au choix (périmètre, filière, statut, fuites de carbone, aide ADEME, projet le plus avancé, classe d'émissions, gros émetteurs), étiquettes des plus gros émetteurs, recherche d'un site, tableau ; émissions par filière ; 15 cartes statiques exportables en PNG | périmètre interne et PNC dans les popups ; avancement des projets internes |
 | Trajectoires | écarts par périmètre, contrats TOP 50, plus gros émetteurs | écart restant au plan TOP 50 une fois les projets comptés |
 | Réglementation | fuites de carbone ; exposition carbone (émissions vérifiées moins quotas gratuits), valorisée à un prix du quota saisi | plans de neutralité climatique |
-| Aides et projets | aides ADEME rattachées aux sites (par levier, par famille, liste), Innovation Fund | registre des projets, coût public par tonne comparé aux seuils ADEME |
+| Aides et projets | aides ADEME rattachées aux sites (par levier, par famille, liste), Innovation Fund | — |
+| Projets | (onglet affiché seulement avec le calque privé) | filtres filière, statut, entreprise ; puissance appelée, raccordements, eau, CAPEX engagés ou à confirmer ; baisse de GES pondérée et fourchette ; coût à la tonne (engagés, à confirmer, lauréats comparés aux seuils ADEME) ; nuages coût privé et coût pour l'État, financement par filière ou bassin, mix énergétique, leviers ; registre des projets (bouton « Fiche » vers le projet) et priorisation des sites |
 | Sources | journal d'ingestion, couverture par année, rattachement des aides, sources | nombre de sites enrichis et de lignes sans site public (jamais leur contenu) |
 
 Avec le calque privé, un badge « Données internes » s'affiche dans la barre de navigation. Une
@@ -72,6 +73,7 @@ capture d'écran de l'appli contient alors des données internes et ne doit pas 
   mémoire). Le calque privé n'est lu que si `DECARBO_PRIVATE` le permet.
 - `app/R/ui.R` : `bslib::page_navbar`, un module par onglet (`app/R/mod_*.R`) ; l'onglet Sites réunit
   `mod_maps.R` (carte, tableau, cartes statiques) et `mod_filieres.R`.
+- `mod_projects.R` n'est monté que si le calque privé contient des projets (`has_private_projects()`).
 - `mod_territory.R` renvoie le contexte partagé : `terr()`, `sites()`, `snbc()` et `go_to()` (changer de
   territoire depuis un onglet).
 - `app/R/utils.R` : chiffres clés (`stat()`, `gap_status()`), emplacements de graphiques

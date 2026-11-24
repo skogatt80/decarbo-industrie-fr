@@ -143,11 +143,12 @@ data_table <- function(d, columns = list(), ...) {
 # Shiny input set by the links that open the site sheet (popups, tables).
 SHEET_INPUT <- "open_sheet"
 
-# Button of a table row that opens the site sheet.
-sheet_button <- function(site_id) {
+# Button of a table row that opens the site sheet, on a project if given.
+sheet_button <- function(site_id, project_id = "", tab = "site") {
   htmltools::tags$button(type = "button", class = "sheet-btn",
-                         onclick = open_sheet_js(SHEET_INPUT, site_id, "", "site"),
-                         `aria-label` = "Ouvrir la fiche du site", "Fiche")
+                         onclick = open_sheet_js(SHEET_INPUT, site_id, project_id, tab),
+                         `aria-label` = if (nzchar(project_id)) "Ouvrir la fiche du projet" else
+                           "Ouvrir la fiche du site", "Fiche")
 }
 
 # Popup of a site on a map of the app, built on click (map_leaflet(popup = "none")).

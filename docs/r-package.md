@@ -33,13 +33,14 @@ noms d'objets libres. Les tests n'utilisent que des données synthétiques (`tes
 | `territory.R` | `territory(level, code)` avec `france`, `region`, `department` ou `zone` ; `in_territory()`, `territory_bbox()` (outre-mer exclus de la France entière), `territory_zones()` |
 | `trajectories.R` | `referentiels/trajectories.csv` (SNBC 2, SNBC 3, plan TOP 50, plafond ETS) ; `target_pct()`, `trajectory_for_perimeter()` |
 | `indicators.R` | séries et couverture (sites actifs), `gap_to_target()`, `trajectory_vs_target()`, `contract_progress()`, `carbon_exposure()`, `summary_indicators()` |
-| `palettes.R` | couleurs indexées **par nom** (périmètres, filières, drapeaux) |
+| `palettes.R` | couleurs indexées **par nom** (périmètres, filières, drapeaux, vecteurs énergétiques regroupés en 6, financement), validées avec le validateur du guide dataviz |
 | `map_specs.R`, `inst/extdata/map_specs.csv` | catalogue déclaratif des 15 cartes statiques, à la place des 18 scripts `carte_*.R` |
 | `maps_static.R` | `map_static(sites, spec, terr, background, zone)` : ggplot + fond IGN, zoom sur une zone industrielle |
 | `maps_leaflet.R` | `map_leaflet()` : tuiles IGN Plan v2, nom au survol, étiquettes, échelle, mini-carte ; `site_popup()` (courbe `sparkline_svg()`, projets, lien vers la fiche) |
 | `site_detail.R` | `site_projects()` (ADEME, Innovation Fund, projets internes), `project_stage()`, `site_emissions()` |
 | `charts.R` | trajectoire, filières, aides, exposition carbone, plus gros émetteurs, avancement des contrats, sites par oui/non (`chart_flag` : fuites de carbone, PNC). Geoms ggiraph : les graphiques s'impriment comme des ggplot ordinaires et deviennent interactifs avec `ggiraph::girafe()` |
 | `projects.R` | règles projets (calque privé uniquement) |
+| `project_charts.R` | projets internes : `prepare_projects()` (site, filière publique, bassin interne), `project_financing()`, `project_energy()`, `site_priorities()` et leurs graphiques (`chart_abatement_cost()`, `chart_project_financing()`, `chart_project_energy()`, `chart_project_levers()`). Projets abandonnés exclus ; une aide n'est « attribuée » que si sa situation vaut Lauréat, les autres montants restent « demandés » |
 | `private.R` | lecture du calque privé `prive/` |
 
 ## Changements par rapport au tableau de bord de stage

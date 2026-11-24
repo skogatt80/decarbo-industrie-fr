@@ -23,12 +23,15 @@ app_ui <- function(data) {
     ),
     bslib::nav_panel("Trajectoires", mod_trajectories_ui("trajectories")),
     bslib::nav_panel("Réglementation", mod_regulatory_ui("regulatory", data)),
-    bslib::nav_panel("Aides et projets", mod_aids_ui("aids", data)),
+    bslib::nav_panel("Aides et projets", mod_aids_ui("aids")),
+    if (has_private_projects(data)) bslib::nav_panel("Projets", mod_projects_ui("projects")),
     bslib::nav_spacer(),
     bslib::nav_panel("Sources", mod_sources_ui("sources", data)),
     bslib::nav_item(private_badge(data))
   )
 }
+
+has_private_projects <- function(data) !is.null(data$private$projects)
 
 private_badge <- function(data) {
   if (is.null(data$private)) return(NULL)
@@ -57,6 +60,7 @@ app_server <- function(data) {
     mod_trajectories_server("trajectories", data, ctx)
     mod_regulatory_server("regulatory", data, ctx)
     mod_aids_server("aids", data, ctx)
+    if (has_private_projects(data)) mod_projects_server("projects", data, ctx)
     mod_sources_server("sources", data, ctx)
   }
 }

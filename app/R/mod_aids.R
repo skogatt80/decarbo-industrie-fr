@@ -1,28 +1,18 @@
-# Aides et projets: ADEME aids attributed to the sites, Innovation Fund and,
-# with the private overlay, the internal project register.
+# Aides et projets: ADEME aids attributed to the sites and Innovation Fund
+# grants. The internal project register has its own tab (mod_projects.R).
 
-mod_aids_ui <- function(id, data) {
+mod_aids_ui <- function(id) {
   ns <- NS(id)
-  tagList(
-    bslib::layout_columns(
-      col_widths = c(3, 9),
-      htmltools::div(class = "rail", uiOutput(ns("kpis"))),
-      bslib::navset_card_underline(
-        full_screen = TRUE,
-        bslib::nav_panel("Par levier", chart_block(ns("by_lever"), "480px")),
-        bslib::nav_panel("Par famille", chart_block(ns("by_family"), "480px")),
-        bslib::nav_panel("Liste des aides", reactable::reactableOutput(ns("aids_table"))),
-        bslib::nav_panel("Innovation Fund", reactable::reactableOutput(ns("if_table")))
-      )
-    ),
-    if (!is.null(data$private)) {
-      bslib::card(
-        full_screen = TRUE,
-        bslib::card_header("Projets des feuilles de route (données internes)"),
-        uiOutput(ns("project_kpis")),
-        reactable::reactableOutput(ns("projects_table"))
-      )
-    }
+  bslib::layout_columns(
+    col_widths = c(3, 9),
+    htmltools::div(class = "rail", uiOutput(ns("kpis"))),
+    bslib::navset_card_underline(
+      full_screen = TRUE,
+      bslib::nav_panel("Par levier", chart_block(ns("by_lever"), "480px")),
+      bslib::nav_panel("Par famille", chart_block(ns("by_family"), "480px")),
+      bslib::nav_panel("Liste des aides", reactable::reactableOutput(ns("aids_table"))),
+      bslib::nav_panel("Innovation Fund", reactable::reactableOutput(ns("if_table")))
+    )
   )
 }
 
@@ -104,54 +94,6 @@ mod_aids_server <- function(id, data, ctx) {
         sector = reactable::colDef(name = "Secteur"), site = reactable::colDef(name = "Site"),
         grant_meur = number_col("Subvention (M€)", 1),
         expected_avoidance_t = number_col("Émissions évitées attendues (t, 10 ans)")
-      ))
-    })
-
-    projects <- reactive(territory_projects(data, ctx$sites(), ctx$terr()))
-
-    output$project_kpis <- renderUI({
-      p <- projects()
-      req(!is.null(p))
-      k <- project_indicators(p)
-      if (k$n_projects == 0) return(htmltools::p("Aucun projet interne dans ce territoire."))
-      aap <- aap_position(k$public_cost_laureates_20y)
-      cost <- if (is.null(aap)) "n.d." else
-        paste(formatC(k$public_cost_laureates_20y, format = "f", digits = 1, decimal.mark = ","),
-              "€/t")
-      stats_row(
-        stat("Projets", fmt_int(k$n_projects),
-             sprintf("%s engagés, rattachés à un site : %s %%", fmt_int(k$groups$engaged$n),
-                     k$match_rate_pct)),
-        stat("Abattement pondéré", paste(format_tonnes(k$abatement_weighted_t), "/ an"),
-             sprintf("de %s à %s par an selon les statuts", format_tonnes(k$abatement_low_t),
-                     format_tonnes(k$abatement_high_t))),
-        stat("Coût public des lauréats", cost, "aide / (abattement × 20 ans)",
-             if (!is.null(aap)) {
-               status(switch(aap$level, median = "ahead", eligible = "near", "behind"), aap$label)
-             }),
-        stat("Puissance électrique appelée", paste(fmt_int(round(k$electric_power_mw)), "MW"),
-             sprintf("%s raccordements à prévoir", fmt_int(k$n_grid_connection)))
-      )
-    })
-
-    output$projects_table <- reactable::renderReactable({
-      p <- projects()
-      req(!is.null(p), nrow(p) > 0)
-      d <- data.frame(
-        project_ref = p$project_ref, site = data$sites$name[match(p$site_id, data$sites$site_id)],
-        company = p$company, status = as.character(p$status),
-        commissioning_year = p$commissioning_year, abatement_t = p$abatement_t, capex = p$capex,
-        aid_total = p$aid_total, public_cost_20y = p$public_cost_20y
-      )
-      data_table(d, columns = list(
-        project_ref = reactable::colDef(name = "Projet"),
-        site = reactable::colDef(name = "Site public", minWidth = 150),
-        company = reactable::colDef(name = "Entreprise"),
-        status = reactable::colDef(name = "Statut"),
-        commissioning_year = reactable::colDef(name = "Mise en service"),
-        abatement_t = number_col("Abattement (t/an)"), capex = number_col("CAPEX (€)"),
-        aid_total = number_col("Aides lauréates (€)"),
-        public_cost_20y = number_col("€ public / t sur 20 ans", 1)
       ))
     })
   })

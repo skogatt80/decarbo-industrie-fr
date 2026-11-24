@@ -12,6 +12,7 @@ test_that("without the overlay: no badge, no internal block", {
   expect_null(d$private)
   ui <- as.character(app_ui(d))
   expect_false(grepl("Données internes", ui, fixed = TRUE))
+  expect_false(grepl(">Projets<", ui, fixed = TRUE))
   expect_false(grepl("neutralité climatique", ui, fixed = TRUE))
 })
 
@@ -28,11 +29,29 @@ test_that("with the overlay: badge, internal indicators and register", {
   testServer(mod_synthesis_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
     expect_match(html_of(output$kpis), "Projets (données internes)", fixed = TRUE)
   })
-  testServer(mod_aids_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
-    k <- html_of(output$project_kpis)
-    expect_match(k, "Abattement pondéré")
+  expect_true(grepl(">Projets<", as.character(app_ui(d)), fixed = TRUE))
+  statuses <- c(names(PROJECT_STATUS_PROBABILITY), "Non renseigné")
+  testServer(mod_projects_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    session$setInputs(status = statuses, filiere = NULL, company = NULL, financing_by = "filiere")
+    expect_equal(projects()$project_ref, c("p1", "p2"))
+    expect_equal(projects()$filiere, c("Acier et fonte", "Verre"))  # public filière
+    k <- html_of(output$kpis)
     expect_match(k, "12 MW")
-    expect_no_error(output$projects_table)
+    expect_match(k, "1,0 M€")  # engaged CAPEX (p1, certain)
+    expect_match(k, "500 k€")  # to confirm (p2, potential)
+    expect_match(html_of(output$impact), "25 t / an")  # 20 + 10 x 0.5
+    expect_match(html_of(output$cost), "Coût public des lauréats")
+    for (id in c("private_cost", "public_cost", "financing", "energy", "levers", "register",
+                 "priorities")) {
+      expect_no_error(output[[id]])
+    }
+    session$setInputs(status = "Certain")
+    expect_equal(projects()$project_ref, "p1")
+    expect_match(html_of(output$kpis), "10 MW")
+    session$setInputs(status = statuses, filiere = "Verre")
+    expect_equal(projects()$project_ref, "p2")
+    session$setInputs(filiere = NULL, company = "NOPE")
+    expect_error(output$kpis, "Aucun projet")
   })
   testServer(mod_trajectories_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
     expect_match(html_of(output$kpis), "TOP 50 : écart restant en 2030")

@@ -19,6 +19,20 @@ PERIMETER_COLORS <- c(
 #' @export
 SERIES_COLOR <- "#3570b8"
 
+#' Energy carriers of the projects (grouped, fossil first)
+#' @export
+ENERGY_COLORS <- c("Gaz naturel" = "#b8432a", "Coke et fioul" = "#8e5ea2", "CSR" = "#b0700f",
+                   "Biomasse et biogaz" = "#1a8f78", "Électricité" = "#3570b8",
+                   "Hydrogène" = "#6a9a2a")
+
+#' Financing of the projects: the aids are validated together, self-financing is
+#' the neutral rest (last, at the end of the bars)
+#' @export
+FINANCING_COLORS <- c("Aide FR attribuée" = "#3570b8", "Aide UE attribuée" = "#1a8f78",
+                      "Autre aide attribuée" = "#8e5ea2",
+                      "Aides demandées, non attribuées" = "#b0700f",
+                      "Autofinancement" = "#a3abb2")
+
 #' Site status colours (active / closed)
 #' @export
 STATUS_COLORS <- c("Actif" = "#1a8f78", "Fermé" = "#b8432a", "n.d." = "grey75")

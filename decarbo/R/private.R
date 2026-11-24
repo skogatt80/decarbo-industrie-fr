@@ -177,6 +177,9 @@ clean_private_sites <- function(raw) {
   s[!is.na(s$perimeter), , drop = FALSE]
 }
 
+# An aid counts only when its status says "lauréat".
+is_laureate_status <- function(x) grepl("laureat", deaccent(as.character(x)))
+
 # Public site id of each SIRET (site SIRET first, then every known SIRET).
 siret_to_site <- function(sites, identifiers = NULL) {
   pairs <- data.frame(siret = sites$siret, site_id = sites$site_id)
@@ -194,8 +197,8 @@ siret_to_site <- function(sites, identifiers = NULL) {
 #' @param private_sites result of [clean_private_sites()]
 #' @param identifiers table `site_identifiers` (all known SIRETs of each site)
 #' @return sites with `private_perimeter`, `private_filiere`, `pnc`,
-#'   `site_situation`, `headcount`; attribute `unmatched` = internal rows without
-#'   a public site
+#'   `site_situation`, `headcount`, `private_basin`; attribute `unmatched` =
+#'   internal rows without a public site
 #' @export
 attach_private <- function(sites, private_sites, identifiers = NULL) {
   lookup <- siret_to_site(sites, identifiers)
@@ -203,7 +206,8 @@ attach_private <- function(sites, private_sites, identifiers = NULL) {
   matched <- private_sites[!is.na(private_sites$site_id) &
                              !duplicated(private_sites$site_id), , drop = FALSE]
   cols <- c(private_perimeter = "perimeter", private_filiere = "filiere", pnc = "pnc",
-            site_situation = "site_situation", headcount = "headcount")
+            site_situation = "site_situation", headcount = "headcount",
+            private_basin = "basin")
   row <- match(sites$site_id, matched$site_id)
   for (new in names(cols)) sites[[new]] <- matched[[cols[[new]]]][row]
   attr(sites, "unmatched") <- private_sites[is.na(private_sites$site_id), , drop = FALSE]
@@ -224,9 +228,8 @@ attach_private <- function(sites, private_sites, identifiers = NULL) {
 #' @export
 clean_private_projects <- function(raw, private_sites, sites, identifiers = NULL) {
   raw <- raw[, setdiff(names(raw), PERSONAL_COLUMNS), drop = FALSE]
-  is_laureate <- function(x) grepl("laureat", deaccent(as.character(x)))
   laureate_amount <- function(amount, status) {
-    ifelse(!is.na(amount) & is_laureate(status), amount, 0)
+    ifelse(!is.na(amount) & is_laureate_status(status), amount, 0)
   }
   p <- data.frame(
     project_ref = raw$project_ref, site_ref = raw$site_ref, site_name = raw$site_name,
@@ -251,9 +254,12 @@ clean_private_projects <- function(raw, private_sites, sites, identifiers = NULL
     last_update = flexible_date(raw$last_update),
     stringsAsFactors = FALSE
   )
+  # identifier of the project in the app (site sheet), unique and stable
+  ref <- ifelse(is_blank(p$project_ref), seq_len(nrow(p)), p$project_ref)
+  p$project_id <- make.unique(safe_id(paste0("int-", ref)), sep = "-")
   p$probability <- unname(PROJECT_STATUS_PROBABILITY[as.character(p$status)])
-  p$is_laureate <- is_laureate(raw$aid_fr_status) | is_laureate(raw$aid_eu_status) |
-    is_laureate(raw$aid_other_status)
+  p$is_laureate <- is_laureate_status(raw$aid_fr_status) |
+    is_laureate_status(raw$aid_eu_status) | is_laureate_status(raw$aid_other_status)
   p$aid_total <- laureate_amount(p$aid_fr, raw$aid_fr_status) +
     laureate_amount(p$aid_eu, raw$aid_eu_status) +
     laureate_amount(p$aid_other, raw$aid_other_status)
