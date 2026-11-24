@@ -4,12 +4,21 @@
 \alias{chart_site_emissions}
 \title{Emission series of one site (EU ETS and IREP)}
 \usage{
-chart_site_emissions(series, title = "Émissions de CO2 du site")
+chart_site_emissions(
+  series,
+  title = "Émissions de CO2 du site",
+  target = NA_real_,
+  target_pct = NA_real_
+)
 }
 \arguments{
 \item{series}{result of \code{\link[=site_emissions]{site_emissions()}}}
 
 \item{title}{chart title}
+
+\item{target}{2030 target of the site's contract in tonnes (\code{\link[=site_contract_target]{site_contract_target()}}), or NA}
+
+\item{target_pct}{the reduction it stands for, for the label}
 }
 \value{
 ggplot, or NULL without data

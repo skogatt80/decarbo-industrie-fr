@@ -298,7 +298,10 @@ mod_sheet_server <- function(id, data) {
     output$site_facts <- renderUI(site_facts(site()))
     output$map <- leaflet::renderLeaflet(sheet_map(site()))
     render_chart(output, "chart", function() {
-      g <- chart_site_emissions(site_emissions(data$tables$emissions, current()$site))
+      s <- site()
+      g <- chart_site_emissions(site_emissions(data$tables$emissions, current()$site),
+                                target = s$target_2030_t %||% NA_real_,
+                                target_pct = s$target_2030_central_pct %||% NA_real_)
       g %||% "Pas d'émissions déclarées pour ce site"
     }, width = 10, height = 3.2)
 

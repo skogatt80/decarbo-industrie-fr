@@ -15,7 +15,9 @@ R ≥ 4.6. Les versions des dépendances sont figées dans [`decarbo/renv.lock`]
 ```
 
 Le lint applique les règles par défaut de lintr, avec des lignes de 100 caractères au plus et des
-noms d'objets libres. Les tests n'utilisent que des données synthétiques (`tests/testthat/helper-data.R`).
+noms d'objets libres. Le package est chargé avant (`pkgload::load_all`) : sans son namespace,
+`object_usage_linter` signale chaque fonction interne comme inconnue. Ce linter est coupé sur `tests/`,
+dont les helpers et testthat lui sont invisibles. Les tests n'utilisent que des données synthétiques (`tests/testthat/helper-data.R`).
 
 ## Configuration
 

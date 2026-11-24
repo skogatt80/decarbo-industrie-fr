@@ -116,6 +116,30 @@ test_that("popup: figures, curve, projects and links", {
                       "nonce: Math.random()}, {priority: 'event'})"))
 })
 
+test_that("2030 target of single-site contracts, on the curve and the chart", {
+  s <- make_sites()
+  expect_equal(s$target_2030_t, c(50, NA, NA, NA, NA))  # e: contract without base year
+  shared <- s
+  shared$contract[2] <- shared$contract[1]  # one contract, two sites: never split
+  expect_true(all(is.na(site_contract_target(shared))))
+  svg <- sparkline_svg(c(2015, 2019, 2025), c(100, 90, 60), target = 50)
+  expect_match(svg, "obj. 50 t", fixed = TRUE)
+  expect_match(svg, "stroke-dasharray", fixed = TRUE)
+  expect_match(svg, ">2030</text>", fixed = TRUE)  # axis runs to the target year
+  plain <- sparkline_svg(c(2015, 2019, 2025), c(100, 90, 60))
+  expect_false(grepl("obj.", plain, fixed = TRUE))
+  expect_match(plain, ">2025</text>", fixed = TRUE)
+  expect_match(site_popup(s[s$site_id == "a", ]), "obj. 50 t", fixed = TRUE)
+  e <- site_emissions(detail_tables()$emissions, "e")
+  g <- chart_site_emissions(e, target = 14, target_pct = -61)
+  expect_no_error(ggplot2::ggplot_build(g))
+  text <- g$layers[[3]]$data$label
+  expect_match(text, "Objectif 2030 du contrat (", fixed = TRUE)
+  expect_match(text, "−61.%[)]")  # narrow no-break space before %
+  expect_false(any(vapply(chart_site_emissions(e)$layers,
+                          function(l) inherits(l$geom, "GeomSegment"), logical(1))))
+})
+
 test_that("map colours, labels and on-click popups", {
   s <- make_sites()
   s$project_stage <- project_stage(s$site_id, site_projects(detail_tables()))

@@ -179,6 +179,7 @@ test_that("sources tab", {
 })
 
 test_that("site sheet: project, company and site, other projects", {
+  expect_equal(fixture_data()$sites$target_2030_t[5], 35 * (1 - 0.61))  # Lumbres, base 2019
   d <- fixture_data()
   expect_equal(as.character(d$sites$project_stage),
                c("Aide publique", "Aucun projet", "Aide publique", "Aucun projet",

@@ -42,12 +42,14 @@ capture d'écran de l'appli contient alors des données internes et ne doit pas 
 
 - Un clic sur un site (cartes Synthèse et Sites) ouvre son popup : nom et commune, pastilles (périmètre,
   filière, EU ETS, fuite de carbone, objectif du contrat TOP 50), dernières émissions et écart depuis
-  2019, courbe des émissions, projets de décarbonation et lien vers la fiche. Le popup est construit au
+  2019, courbe des émissions (avec l'objectif 2030 du contrat quand il porte sur ce seul site), projets
+  de décarbonation et lien vers la fiche. Le popup est construit au
   clic (`decarbo::site_popup()`), la carte reste légère.
 - La fiche (`app/R/mod_sheet.R`) s'ouvre depuis un projet du popup, le lien « Ouvrir la fiche », le
   bouton « Fiche » du tableau des sites ou un lien direct `?site=<code AIOT>` (par exemple
   http://127.0.0.1:3838/?site=0007000785 pour EQIOM Lumbres). Trois onglets, comme l'outil d'origine :
-  le projet choisi, l'entreprise et le site (mini-carte, informations, graphique EU ETS et IREP), les
+  le projet choisi, l'entreprise et le site (mini-carte, informations, graphique EU ETS et IREP avec
+  l'objectif 2030 du contrat), les
   autres projets du site.
 - Projets publics : aides ADEME rattachées au site et subventions Innovation Fund. Projets internes
   (CAPEX, statut, abattement, énergie) : seulement avec le calque privé, jamais les colonnes

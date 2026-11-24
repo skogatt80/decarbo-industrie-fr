@@ -4,7 +4,15 @@
 \alias{sparkline_svg}
 \title{Emission curve of a site as inline SVG (for the popups)}
 \usage{
-sparkline_svg(years, values, color = SERIES_COLOR, width = 260, height = 92)
+sparkline_svg(
+  years,
+  values,
+  color = SERIES_COLOR,
+  width = 260,
+  height = 92,
+  target = NA_real_,
+  target_year = 2030
+)
 }
 \arguments{
 \item{years}{integer vector}
@@ -14,6 +22,10 @@ sparkline_svg(years, values, color = SERIES_COLOR, width = 260, height = 92)
 \item{color}{line colour}
 
 \item{width, height}{size in pixels}
+
+\item{target}{target level (tonnes) in \code{target_year}, or NA}
+
+\item{target_year}{year of the target}
 }
 \value{
 character (SVG), "" with fewer than 2 points
@@ -21,5 +33,6 @@ character (SVG), "" with fewer than 2 points
 \description{
 Line with a light area, the latest point emphasised, first and last year on
 the x axis, minimum and maximum on the y axis. Port of the original
-dashboard's sparkline.
+dashboard's sparkline. With a target, the axis runs to the target year and a
+dashed line joins the latest point to the target (hollow point).
 }

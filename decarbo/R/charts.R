@@ -320,9 +320,12 @@ chart_flag <- function(sites, flag = "carbon_leakage", by = c("perimeter", "fili
 #' IREP total but zero-rated in the EU ETS: the caption gives it when known.
 #' @param series result of [site_emissions()]
 #' @param title chart title
+#' @param target 2030 target of the site's contract in tonnes ([site_contract_target()]), or NA
+#' @param target_pct the reduction it stands for, for the label
 #' @return ggplot, or NULL without data
 #' @export
-chart_site_emissions <- function(series, title = "Émissions de CO2 du site") {
+chart_site_emissions <- function(series, title = "Émissions de CO2 du site", target = NA_real_,
+                                 target_pct = NA_real_) {
   shown <- SITE_EMISSION_SOURCES[c("eu_ets", "irep_co2_total")]
   colors <- stats::setNames(c(SERIES_COLOR, "#b8432a"), shown)
   d <- series[series$source %in% c("eu_ets", "irep_co2_total"), , drop = FALSE]
@@ -339,8 +342,34 @@ chart_site_emissions <- function(series, title = "Émissions de CO2 du site") {
                                   "compté à zéro dans l'EU ETS."),
                            format_tonnes(bio$value_t), bio$year) else ""
   )
-  ggplot2::ggplot(d, ggplot2::aes(x = .data$year, y = .data$value_t / 1e3,
-                                  colour = .data$serie)) +
+  g <- ggplot2::ggplot(d, ggplot2::aes(x = .data$year, y = .data$value_t / 1e3,
+                                       colour = .data$serie))
+  if (length(target) == 1 && is.finite(target) && target > 0) {
+    from <- last[1, ]  # latest point of the first series (EU ETS when present)
+    goal <- data.frame(year = 2030, value_t = target, from_year = from$year,
+                       from_t = from$value_t,
+                       label = paste0("Objectif 2030 du contrat",
+                                      if (is.finite(target_pct)) {
+                                        paste0(" (", signed_pct(target_pct), ")")
+                                      }))
+    goal$tooltip <- paste0(goal$label, " : ", format_tonnes(target))
+    g <- g +
+      ggplot2::geom_segment(ggplot2::aes(x = .data$from_year, y = .data$from_t / 1e3,
+                                         xend = .data$year, yend = .data$value_t / 1e3),
+                            data = goal, colour = TARGET_COLOR, linetype = "dashed",
+                            linewidth = 0.6, inherit.aes = FALSE) +
+      ggiraph::geom_point_interactive(
+        ggplot2::aes(x = .data$year, y = .data$value_t / 1e3, tooltip = .data$tooltip,
+                     data_id = "target"),
+        data = goal, shape = 21, fill = "white", colour = TARGET_COLOR, size = 3, stroke = 1.2,
+        inherit.aes = FALSE
+      ) +
+      ggplot2::geom_text(ggplot2::aes(x = .data$year, y = .data$value_t / 1e3,
+                                      label = .data$label),
+                         data = goal, colour = "grey25", size = 3.2, hjust = 0.9, vjust = 2.2,
+                         inherit.aes = FALSE)
+  }
+  g +
     ggplot2::geom_line(linewidth = 0.9) +
     ggiraph::geom_point_interactive(ggplot2::aes(tooltip = .data$tooltip,
                                                  data_id = paste(.data$source, .data$year)),

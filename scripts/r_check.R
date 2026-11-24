@@ -34,7 +34,13 @@ if ("test" %in% steps) {
   report_tests(testthat::test_local(pkg, reporter = "summary", stop_on_failure = FALSE), "tests")
 }
 if ("lint" %in% steps) {
-  report_lints(lintr::lint_package(pkg, linters = linters), "lint")
+  # object_usage_linter looks the package objects up in its namespace: without
+  # it every internal function is "no visible global function".
+  pkgload::load_all(pkg, quiet = TRUE)
+  # The tests also use their helpers and testthat, which that linter cannot see.
+  test_linters <- utils::modifyList(linters, list(object_usage_linter = NULL))
+  report_lints(c(lintr::lint_dir(file.path(pkg, "R"), linters = linters),
+                 lintr::lint_dir(file.path(pkg, "tests"), linters = test_linters)), "lint")
 }
 if ("app" %in% steps) {
   Sys.setenv(NOT_CRAN = "true")  # as test_local() does; shinytest2 skips on CRAN otherwise

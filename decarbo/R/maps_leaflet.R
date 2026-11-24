@@ -58,18 +58,25 @@ signed_pct <- function(x) {
 #'
 #' Line with a light area, the latest point emphasised, first and last year on
 #' the x axis, minimum and maximum on the y axis. Port of the original
-#' dashboard's sparkline.
+#' dashboard's sparkline. With a target, the axis runs to the target year and a
+#' dashed line joins the latest point to the target (hollow point).
 #' @param years integer vector
 #' @param values numeric vector (tonnes), NA and non-positive values left out
 #' @param color line colour
 #' @param width,height size in pixels
+#' @param target target level (tonnes) in `target_year`, or NA
+#' @param target_year year of the target
 #' @return character (SVG), "" with fewer than 2 points
 #' @export
-sparkline_svg <- function(years, values, color = SERIES_COLOR, width = 260, height = 92) {
+sparkline_svg <- function(years, values, color = SERIES_COLOR, width = 260, height = 92,
+                          target = NA_real_, target_year = 2030) {
   ok <- is.finite(values) & values > 0
   if (sum(ok) < 2) return("")
   x <- years[ok]
   v <- values[ok]
+  has_target <- length(target) == 1 && is.finite(target) && target > 0 && target_year > max(x)
+  xs <- if (has_target) c(x, target_year) else x
+  vs <- if (has_target) c(v, target) else v
   left <- 44
   right <- 10
   top <- 10
@@ -77,8 +84,11 @@ sparkline_svg <- function(years, values, color = SERIES_COLOR, width = 260, heig
   pw <- width - left - right
   ph <- height - top - bottom
   span <- function(r) if (diff(range(r)) == 0) 1 else diff(range(r))
-  px <- left + (x - min(x)) / span(x) * pw
-  py <- top + ph - (v - min(v)) / span(v) * ph
+  to_x <- function(year) left + (year - min(xs)) / span(xs) * pw
+  to_y <- function(t) top + ph - (t - min(vs)) / span(vs) * ph
+  px <- to_x(x)
+  py <- to_y(v)
+  v <- vs  # the y axis labels cover the target
   pts <- paste(sprintf("%.1f,%.1f", px, py), collapse = " ")
   area <- sprintf("%s %.1f,%.1f %.1f,%.1f", pts, max(px), top + ph, min(px), top + ph)
   short <- function(t) {
@@ -99,13 +109,28 @@ sparkline_svg <- function(years, values, color = SERIES_COLOR, width = 260, heig
     "<text x='", left - 5, "' y='", top + ph + 3.5, "' text-anchor='end' ", txt, ">",
     short(min(v)), "</text>",
     "<text x='", left, "' y='", height - 3, "' text-anchor='start' ", txt, ">", min(x), "</text>",
-    "<text x='", left + pw, "' y='", height - 3, "' text-anchor='end' ", txt, ">", max(x),
+    "<text x='", left + pw, "' y='", height - 3, "' text-anchor='end' ", txt, ">", max(xs),
     "</text>",
     "<polygon points='", area, "' fill='", color, "' fill-opacity='0.12'/>",
     "<polyline points='", pts, "' fill='none' stroke='", color,
     "' stroke-width='2' stroke-linejoin='round'/>",
     "<circle cx='", sprintf("%.1f", px[n]), "' cy='", sprintf("%.1f", py[n]), "' r='4' fill='",
     color, "' stroke='#ffffff' stroke-width='2'/>",
+    if (has_target) {
+      tx <- to_x(target_year)
+      ty <- to_y(target)
+      paste0(
+        "<line x1='", sprintf("%.1f", px[n]), "' y1='", sprintf("%.1f", py[n]), "' x2='",
+        sprintf("%.1f", tx), "' y2='", sprintf("%.1f", ty), "' stroke='", TARGET_COLOR,
+        "' stroke-width='1.5' stroke-dasharray='4 3'/>",
+        "<circle cx='", sprintf("%.1f", tx), "' cy='", sprintf("%.1f", ty), "' r='4'",
+        " fill='#ffffff' stroke='", TARGET_COLOR, "' stroke-width='2'><title>Objectif ",
+        target_year, " : ", short(target), "</title></circle>",
+        "<text x='", sprintf("%.1f", tx - 7), "' y='", sprintf("%.1f", max(ty - 7, top + 8)),
+        "' text-anchor='end' stroke='#ffffff' stroke-width='3' paint-order='stroke' ", txt,
+        ">obj. ", short(target), "</text>"
+      )
+    },
     "</svg>"
   )
 }
@@ -206,7 +231,8 @@ site_popup <- function(site, projects = NULL, input_id = NULL, max_projects = 5)
   }
   years <- ges_years(site)
   spark <- sparkline_svg(years, vapply(years, function(y) as.numeric(val(paste0("ges_", y))),
-                                       numeric(1)))
+                                       numeric(1)),
+                         target = as.numeric(val("target_2030_t")))
 
   site_id <- val("site_id")
   own <- if (is.null(projects)) NULL else projects[projects$site_id %in% site_id, , drop = FALSE]

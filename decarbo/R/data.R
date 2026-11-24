@@ -59,5 +59,29 @@ prepare_sites <- function(base_sites) {
     s$ges[take] <- v[take]
     s$ges_year[take] <- y
   }
+  s$target_2030_t <- site_contract_target(s)
   s
+}
+
+#' 2030 target of a site's TOP 50 contract, in tonnes
+#'
+#' Emissions of the contract's base year times the central 2030 reduction, only
+#' when the contract covers this site alone (a contract over several sites is
+#' never split) and the base year is observed for the site.
+#' @param sites sites with `contract`, `base_year`, `target_2030_central_pct`
+#'   and the `ges_<year>` columns
+#' @return numeric vector (NA when not applicable)
+#' @export
+site_contract_target <- function(sites) {
+  out <- rep(NA_real_, nrow(sites))
+  if (is.null(sites$contract) || is.null(sites$target_2030_central_pct)) return(out)
+  members <- table(sites$contract)
+  single <- !is.na(sites$contract) & as.vector(members[sites$contract]) %in% 1
+  for (i in which(single & !is.na(sites$base_year) & !is.na(sites$target_2030_central_pct))) {
+    base <- sites[[paste0("ges_", sites$base_year[i])]][i]
+    if (!is.null(base) && !is.na(base) && base > 0) {
+      out[i] <- base * (1 + sites$target_2030_central_pct[i] / 100)
+    }
+  }
+  out
 }

@@ -15,6 +15,11 @@ PERIMETER_COLORS <- c(
   "Hors ETS" = "#1a8f78"
 )
 
+#' Colour of a target marker (objective of a TOP 50 contract): neutral, like the
+#' target lines, never a series colour
+#' @export
+TARGET_COLOR <- "#3d4650"
+
 #' Colour of a single data series (lines, bars)
 #' @export
 SERIES_COLOR <- "#3570b8"
