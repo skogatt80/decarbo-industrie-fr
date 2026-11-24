@@ -39,6 +39,7 @@ noms d'objets libres. Les tests n'utilisent que des données synthétiques (`tes
 | `maps_leaflet.R` | `map_leaflet()` : tuiles IGN Plan v2, nom au survol, étiquettes, échelle, mini-carte ; `site_popup()` (courbe `sparkline_svg()`, projets, lien vers la fiche) |
 | `site_detail.R` | `site_projects()` (ADEME, Innovation Fund, projets internes), `project_stage()`, `site_emissions()` |
 | `charts.R` | trajectoire, filières, aides, exposition carbone, plus gros émetteurs, avancement des contrats, sites par oui/non (`chart_flag` : fuites de carbone, PNC). Geoms ggiraph : les graphiques s'impriment comme des ggplot ordinaires et deviennent interactifs avec `ggiraph::girafe()` |
+| `zones.R` | `zone_trajectory()` (cible propre de la zone, sinon SNBC), `zone_overview()` (zones d'un territoire : émissions, évolution depuis 2019, écart à la cible) |
 | `projects.R` | règles projets (calque privé uniquement) |
 | `project_charts.R` | projets internes : `prepare_projects()` (site, filière publique, bassin interne), `project_financing()`, `project_energy()`, `site_priorities()` et leurs graphiques (`chart_abatement_cost()`, `chart_project_financing()`, `chart_project_energy()`, `chart_project_levers()`). Projets abandonnés exclus ; une aide n'est « attribuée » que si sa situation vaut Lauréat, les autres montants restent « demandés » |
 | `private.R` | lecture du calque privé `prive/` |
@@ -87,3 +88,7 @@ et celui des projets (`_projet`). Si le dossier ou le fichier des sites manque, 
 - Les années acceptent une année seule ou un numéro de série Excel (46753 correspond au 1er janvier 2028).
 - Les données personnelles (auteur de la mise à jour, contacts DREETS, sectoriel, techno) ne sont jamais
   conservées.
+- `prive/trajectoires.csv` (facultatif, mêmes colonnes que `referentiels/trajectories.csv`) : cibles
+  internes. Une cible du même nom qu'une cible publique la remplace dans l'appli (`private = TRUE`), par
+  exemple `zibac_dunkerque` : phase 2 du dossier DKarbonation (−46 % en 2030, −81 % en 2050 par rapport à
+  2019) au lieu de la phase 1 publiée (−30 % en 2030 par rapport à 2020, neutralité en 2050).

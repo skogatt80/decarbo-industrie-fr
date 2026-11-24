@@ -1,6 +1,6 @@
 test_that("trajectories are read and interpolated", {
   traj <- load_trajectories(refs_dir())
-  expect_setequal(names(traj), c("snbc2", "snbc3", "plan50", "ets"))
+  expect_setequal(names(traj), c("snbc2", "snbc3", "plan50", "ets", "zibac_dunkerque"))
   expect_equal(traj$snbc2$base_year, 2015L)
   expect_equal(target_pct(traj$snbc2, c(2015, 2030, 2060)), c(100, 65, 19))
   expect_equal(target_pct(traj$snbc2, 2020), 100 - 35 * 5 / 15)

@@ -31,11 +31,17 @@ department_names <- function(dir = referentials_dir()) {
 }
 
 #' Industrial zones (lists of INSEE commune codes)
+#'
+#' `zibac` is TRUE only for the laureates of the ZIBaC call confirmed by the
+#' public source given in `zibac_source`; `trajectory` names the zone's own
+#' target in `trajectories.csv` (empty: the national SNBC applies).
 #' @param dir folder of the reference tables
-#' @return data.frame(zone_id, zone_name, note) with a list column `insee_codes`
+#' @return data.frame(zone_id, zone_name, zibac, trajectory, zibac_source, note)
+#'   with a list column `insee_codes`
 #' @export
 industrial_zones <- function(dir = referentials_dir()) {
   z <- read_referential("industrial_zones", dir)
   z$insee_codes <- strsplit(z$insee_codes, ";", fixed = TRUE)
+  z$zibac <- z$zibac %in% "true"
   z
 }

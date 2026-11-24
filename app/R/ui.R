@@ -22,6 +22,7 @@ app_ui <- function(data) {
       )
     ),
     bslib::nav_panel("Trajectoires", mod_trajectories_ui("trajectories")),
+    bslib::nav_panel("Zones industrielles", mod_zones_ui("zones")),
     bslib::nav_panel("Réglementation", mod_regulatory_ui("regulatory", data)),
     bslib::nav_panel("Aides et projets", mod_aids_ui("aids")),
     if (has_private_projects(data)) bslib::nav_panel("Projets", mod_projects_ui("projects")),
@@ -58,6 +59,7 @@ app_server <- function(data) {
     mod_maps_server("maps", data, ctx)
     mod_filieres_server("filieres", data, ctx)
     mod_trajectories_server("trajectories", data, ctx)
+    mod_zones_server("zones", data, ctx)
     mod_regulatory_server("regulatory", data, ctx)
     mod_aids_server("aids", data, ctx)
     if (has_private_projects(data)) mod_projects_server("projects", data, ctx)

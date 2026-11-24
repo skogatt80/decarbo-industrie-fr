@@ -47,6 +47,13 @@ test_that("the private folder is optional", {
   raw$`Id site`[2] <- "verre"
   writexl::write_xlsx(raw, file.path(dir, "Base_projets.xlsx"))
   out <- suppressWarnings(read_private(make_sites(), dir = dir))
+  expect_null(out$trajectories)  # no internal target file
+  writeLines(c("trajectory,label,base_year,year,pct,provisional,source",
+               "zone_x,Cible interne,2019,2019,100,false,interne",
+               "zone_x,Cible interne,2019,2030,50,false,interne"),
+             file.path(dir, "trajectoires.csv"))
+  out <- suppressWarnings(read_private(make_sites(), dir = dir))
+  expect_true(out$trajectories$zone_x$private)
   expect_equal(out$sites$private_perimeter[1], "TOP 50 national")
   expect_equal(nrow(out$projects), 5)
   expect_equal(out$projects$site_id[1:2], c("a", "b"))

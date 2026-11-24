@@ -290,14 +290,15 @@ clean_private_projects <- function(raw, private_sites, sites, identifiers = NULL
 #' Read the private overlay
 #'
 #' Looks in `dir` for the internal site file (name containing `_site`) and the
-#' project file (`_projet`). The objectives come from the public contracts
-#' (`top50_objectives`), the internal objectives file is not read.
+#' project file (`_projet`), and for `trajectoires.csv` (internal targets, same
+#' columns as `referentiels/trajectories.csv`). The site objectives come from
+#' the public contracts (`top50_objectives`).
 #' Returns NULL when the folder or the site file is missing: the app then runs
 #' on public data only.
 #' @param sites prepared public sites
 #' @param identifiers table `site_identifiers`
 #' @param dir private folder
-#' @return NULL or list(sites, projects, unmatched_sites)
+#' @return NULL or list(sites, projects, unmatched_sites, trajectories)
 #' @export
 read_private <- function(sites, identifiers = NULL, dir = private_dir()) {
   if (!dir.exists(dir)) return(NULL)
@@ -322,5 +323,8 @@ read_private <- function(sites, identifiers = NULL, dir = private_dir()) {
     projects <- clean_private_projects(detect_columns(read_sheet(project_file), PROJECT_COLUMNS),
                                        private_sites, sites, identifiers)
   }
-  list(sites = enriched, projects = projects, unmatched_sites = attr(enriched, "unmatched"))
+  trajectory_file <- file.path(dir, "trajectoires.csv")
+  trajectories <- if (file.exists(trajectory_file)) load_trajectories(file = trajectory_file)
+  list(sites = enriched, projects = projects, unmatched_sites = attr(enriched, "unmatched"),
+       trajectories = trajectories)
 }

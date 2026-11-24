@@ -92,6 +92,31 @@ test_that("trajectories tab", {
   })
 })
 
+test_that("industrial zones tab: overview of a territory, then one zone", {
+  d <- fixture_data()
+  france <- ctx_for(d, "france")
+  testServer(mod_zones_server, args = list(data = d, ctx = france), {
+    expect_match(html_of(output$page), "Zones industrielles du territoire")
+    expect_no_error(output$overview)
+    session$setInputs(zone = "dunkerque")
+    expect_equal(france$moves$calls, list(c("zone", "dunkerque")))
+  })
+  testServer(mod_zones_server, args = list(data = d, ctx = ctx_for(d, "zone", "dunkerque")), {
+    expect_equal(trajectory()$name, "zibac_dunkerque")
+    k <- html_of(output$kpis)
+    expect_match(k, "ZIBaC Dunkerque (phase 1)", fixed = TRUE)
+    expect_match(k, "Lauréat")
+    expect_match(k, "presse.economie.gouv.fr", fixed = TRUE)
+    expect_match(k, "-33,3 %", fixed = TRUE)  # 60 t in 2025 against 90 t in 2019
+    expect_no_error(output$trajectory)
+    expect_no_error(output$sites)
+  })
+  testServer(mod_zones_server, args = list(data = d, ctx = ctx_for(d, "zone", "lacq")), {
+    expect_equal(trajectory()$name, "snbc2")  # no own target
+    expect_error(output$kpis, "Aucun site")
+  })
+})
+
 test_that("filières tab", {
   d <- fixture_data()
   f <- filiere_summary(d$sites)

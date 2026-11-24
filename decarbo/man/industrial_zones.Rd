@@ -10,8 +10,11 @@ industrial_zones(dir = referentials_dir())
 \item{dir}{folder of the reference tables}
 }
 \value{
-data.frame(zone_id, zone_name, note) with a list column \code{insee_codes}
+data.frame(zone_id, zone_name, zibac, trajectory, zibac_source, note)
+with a list column \code{insee_codes}
 }
 \description{
-Industrial zones (lists of INSEE commune codes)
+\code{zibac} is TRUE only for the laureates of the ZIBaC call confirmed by the
+public source given in \code{zibac_source}; \code{trajectory} names the zone's own
+target in \code{trajectories.csv} (empty: the national SNBC applies).
 }

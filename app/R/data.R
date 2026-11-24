@@ -19,8 +19,11 @@ app_data <- function(dir = curated_dir(), private = private_allowed(),
   # Projects of every source, for the popups, the site sheet and the map colours.
   projects <- site_projects(tables, overlay$projects)
   sites$project_stage <- project_stage(sites$site_id, projects)
+  # internal targets (prive/trajectoires.csv) replace the public ones of the same name
+  trajectories <- load_trajectories()
+  trajectories[names(overlay$trajectories)] <- overlay$trajectories
   list(
-    sites = sites, tables = tables, projects = projects, trajectories = load_trajectories(),
+    sites = sites, tables = tables, projects = projects, trajectories = trajectories,
     regions = region_names(), departments = department_names(), zones = industrial_zones(),
     private = overlay
   )

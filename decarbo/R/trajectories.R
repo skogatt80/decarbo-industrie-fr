@@ -3,17 +3,28 @@
 # region, the sites of a perimeter, an industrial zone).
 
 #' Load the target trajectories
+#'
+#' From `referentiels/trajectories.csv`, or from another file with the same
+#' columns: the private overlay may hold `prive/trajectoires.csv`, whose
+#' trajectories replace the public ones of the same name (`private = TRUE`).
 #' @param dir folder of the reference tables
+#' @param file another CSV file with the columns of `trajectories.csv`
 #' @return named list of trajectories: name, label, base_year, provisional, source,
-#'   points = data.frame(year, pct)
+#'   private, points = data.frame(year, pct)
 #' @export
-load_trajectories <- function(dir = referentials_dir()) {
-  t <- read_referential("trajectories", dir)
+load_trajectories <- function(dir = referentials_dir(), file = NULL) {
+  t <- if (is.null(file)) {
+    read_referential("trajectories", dir)
+  } else {
+    utils::read.csv(file, colClasses = "character", fileEncoding = "UTF-8", na.strings = "",
+                    check.names = FALSE)
+  }
   lapply(split(t, t$trajectory), function(d) {
     d <- d[order(as.integer(d$year)), ]
     list(
       name = d$trajectory[1], label = d$label[1], base_year = as.integer(d$base_year[1]),
       provisional = identical(d$provisional[1], "true"), source = d$source[1],
+      private = !is.null(file),
       points = data.frame(year = as.integer(d$year), pct = as.numeric(d$pct))
     )
   })

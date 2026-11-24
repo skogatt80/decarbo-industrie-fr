@@ -4,15 +4,19 @@
 \alias{load_trajectories}
 \title{Load the target trajectories}
 \usage{
-load_trajectories(dir = referentials_dir())
+load_trajectories(dir = referentials_dir(), file = NULL)
 }
 \arguments{
 \item{dir}{folder of the reference tables}
+
+\item{file}{another CSV file with the columns of \code{trajectories.csv}}
 }
 \value{
 named list of trajectories: name, label, base_year, provisional, source,
-points = data.frame(year, pct)
+private, points = data.frame(year, pct)
 }
 \description{
-Load the target trajectories
+From \code{referentiels/trajectories.csv}, or from another file with the same
+columns: the private overlay may hold \code{prive/trajectoires.csv}, whose
+trajectories replace the public ones of the same name (\code{private = TRUE}).
 }

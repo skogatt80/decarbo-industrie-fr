@@ -177,7 +177,13 @@ EU Registry (PERMIT_IDENTIFIER, 8 chiffres) ──zfill(10)──► code AIOT �
 - Secteur de l'inventaire territorial : le jeu « Émissions de GES annuelles par secteur » (Ecolab,
   data.gouv) ne distingue que 7 secteurs (`Industrie hors Energie`, `Energie`, `Déchets`, …) → table
   NACE → secteur `nace_inventory_sector.csv`. Pas de sous-secteur SECTEN au niveau territorial.
-- Communes des ZIBaC lauréates : `zibac_communes.csv` (à faire).
+- Zones industrielles et ZIBaC : `industrial_zones.csv` (communes INSEE de chaque zone). `zibac = true`
+  seulement pour les lauréats confirmés par une annonce publique (`zibac_source`) : Dunkerque et Fos-sur-Mer
+  (janvier 2023), Le Havre (avril 2023), Loire Estuaire (juillet 2023), Bassens-Ambès (2024). D'autres zones
+  citées comme lauréates (Lacq, Carling-Saint-Avold, Strasbourg, Chalampé, Lyon) n'ont pas pu être
+  vérifiées sur une page officielle : elles restent à `false`.
+- Cible ZIBaC Dunkerque publiée : −30 % en 2030 (réf. 2020), neutralité carbone en 2050
+  (`trajectories.csv`, `zibac_dunkerque`, source : page ZIBaC de Dunkerque l'Énergie Créative).
 - Fond de carte : ADMIN EXPRESS COG CARTO PLUS **France entière** (GPKG, édition 2025), déjà présent dans
   `carto-decarbo-hdf/fond_carte/`, à recopier hors Git.
 
