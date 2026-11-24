@@ -60,6 +60,23 @@ test_that("trajectory with the projects and a second reference", {
   expect_false(grepl("Projets", same$labels$caption))
 })
 
+test_that("breakdown by filière, inventory sector, zone or internal column", {
+  s <- make_sites()
+  zones <- industrial_zones(refs_dir())
+  expect_equal(site_groups(s, "zone", zones),
+               c("Dunkerque", "Hors zone industrielle", "Hors zone industrielle", "Dunkerque",
+                 "Hors zone industrielle"))
+  expect_equal(unique(site_groups(s, "private_secten")), "Non renseigné")  # column absent
+  s$inventory_sector <- c("Industrie hors Energie", NA, "Energie", "", "Industrie hors Energie")
+  expect_equal(site_groups(s, "inventory_sector")[2], "Non renseigné")
+  g <- chart_breakdown(s, site_groups(s, "inventory_sector"), "Par secteur")
+  builds(g)
+  d <- ggplot2::layer_data(g)
+  expect_equal(unique(d$fill), SERIES_COLOR)  # one colour without palette
+  expect_true(any(grepl("Industrie hors Energie
+90 t · 2 sites", d$tooltip)))
+})
+
 test_that("charts carry tooltips for the app", {
   s <- make_sites()
   traj <- load_trajectories(refs_dir())

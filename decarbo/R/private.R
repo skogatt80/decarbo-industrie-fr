@@ -164,7 +164,7 @@ clean_private_sites <- function(raw) {
     company = raw$company, siret = normalize_siret(raw$siret_raw),
     perimeter = internal_perimeter(raw$perimeter_raw), filiere = raw$filiere,
     basin = raw$basin, zibac = raw$zibac, commune = raw$commune,
-    ets_activity = raw$ets_activity, nace = raw$nace, secten = raw$secten,
+    ets_activity = raw$ets_activity, nace = raw$nace, secten = raw$secten, citepa = raw$citepa,
     pnc = as_flag(raw$pnc), carbon_leakage = as_flag(raw$carbon_leakage),
     site_situation = raw$site_situation, headcount = as_number(raw$headcount),
     closed_date = closed,
@@ -204,7 +204,8 @@ siret_to_site <- function(sites, identifiers = NULL) {
 #' @param private_sites result of [clean_private_sites()]
 #' @param identifiers table `site_identifiers` (all known SIRETs of each site)
 #' @return sites with `private_perimeter`, `private_filiere`, `pnc`,
-#'   `site_situation`, `headcount`, `private_basin`; attribute `unmatched` =
+#'   `site_situation`, `headcount`, `private_basin`, `private_secten`,
+#'   `private_citepa`; attribute `unmatched` =
 #'   internal rows without a public site
 #' @export
 attach_private <- function(sites, private_sites, identifiers = NULL) {
@@ -214,7 +215,7 @@ attach_private <- function(sites, private_sites, identifiers = NULL) {
                              !duplicated(private_sites$site_id), , drop = FALSE]
   cols <- c(private_perimeter = "perimeter", private_filiere = "filiere", pnc = "pnc",
             site_situation = "site_situation", headcount = "headcount",
-            private_basin = "basin")
+            private_basin = "basin", private_secten = "secten", private_citepa = "citepa")
   row <- match(sites$site_id, matched$site_id)
   for (new in names(cols)) sites[[new]] <- matched[[cols[[new]]]][row]
   attr(sites, "unmatched") <- private_sites[is.na(private_sites$site_id), , drop = FALSE]

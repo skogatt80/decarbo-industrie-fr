@@ -32,6 +32,7 @@ test_that("internal attributes are attached to public sites by SIRET", {
   expect_equal(out$private_perimeter[1:3],
                c("TOP 50 national", "TOP 40 régional", "Industriel soumis à l'ETS"))
   expect_equal(out$pnc[1], TRUE)
+  expect_true(all(c("private_basin", "private_secten", "private_citepa") %in% names(out)))
   expect_equal(out$headcount[2], 800)
   expect_true(all(is.na(out$private_perimeter[4:5])))
   expect_equal(attr(out, "unmatched")$site_ref, "hors")

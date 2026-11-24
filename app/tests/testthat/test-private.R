@@ -30,6 +30,10 @@ test_that("with the overlay: badge, internal indicators and register", {
     expect_match(html_of(output$kpis), "Projets (données internes)", fixed = TRUE)
   })
   expect_true(grepl(">Projets<", as.character(app_ui(d)), fixed = TRUE))
+  # internal breakdowns offered when filled (no CITEPA column in the fixture)
+  expect_equal(unname(breakdown_choices(d$sites)),
+               c("filiere", "inventory_sector", "zone", "private_secten", "private_basin"))
+  expect_equal(d$sites$private_basin[1:2], c("Dunkerque", NA))
   statuses <- c(names(PROJECT_STATUS_PROBABILITY), "Non renseigné")
   testServer(mod_projects_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
     session$setInputs(status = statuses, filiere = NULL, company = NULL, financing_by = "filiere")

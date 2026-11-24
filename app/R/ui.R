@@ -17,7 +17,7 @@ app_ui <- function(data) {
       "Sites",
       bslib::navset_underline(
         bslib::nav_panel("Carte et liste", mod_maps_ui("maps", data)),
-        bslib::nav_panel("Filières", mod_filieres_ui("filieres")),
+        bslib::nav_panel("Filières et secteurs", mod_filieres_ui("filieres", data)),
         bslib::nav_panel("Cartes à exporter", mod_static_maps_ui("maps"))
       )
     ),

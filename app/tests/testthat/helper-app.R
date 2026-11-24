@@ -29,6 +29,7 @@ fixture_sites <- function() {
     perimeter = c("TOP 50 national", "Industriel soumis à l'ETS", "TOP régional", "Hors ETS",
                   "TOP 50 national", "Industriel soumis à l'ETS"),
     filiere = c("Acier et fonte", "Verre", "Agroalimentaire", "Autre", "Ciment", "Raffinage"),
+    inventory_sector = c(rep("Industrie hors Energie", 5), "Energie"),
     carbon_leakage = c(TRUE, TRUE, NA, FALSE, TRUE, TRUE),
     is_ets = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE),
     active = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE),
@@ -112,7 +113,8 @@ write_private_fixture <- function(dir) {
     "Périmètre" = c("TOP 50", "TOP 40 régional"),
     "SIRET" = c("56209442500468", "11111111100011"),
     "Id site" = c("acier", "verre"), "Nom du site" = c("Aciérie", "Verrerie"),
-    "PNC" = c("Oui", "Non"), "GES 2019" = c("90", "45"), check.names = FALSE
+    "PNC" = c("Oui", "Non"), "GES 2019" = c("90", "45"), "Bassin" = c("Dunkerque", NA),
+    "SECTEN" = c("Métallurgie", "Minéraux non métalliques"), check.names = FALSE
   ), file.path(dir, "Base_sites.xlsx"))
   writexl::write_xlsx(data.frame(
     "ID projet" = c("p1", "p2", "p3"), "Id site" = c("acier", "verre", ""),

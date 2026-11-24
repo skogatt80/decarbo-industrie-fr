@@ -117,15 +117,22 @@ test_that("industrial zones tab: overview of a territory, then one zone", {
   })
 })
 
-test_that("filières tab", {
+test_that("filières and sectors tab", {
   d <- fixture_data()
-  f <- filiere_summary(d$sites)
-  expect_equal(f$filiere[1], "Raffinage")
+  f <- breakdown_summary(d$sites, d$sites$filiere)
+  expect_equal(f$group[1], "Raffinage")
   expect_equal(sum(f$emissions_t), 295)
   expect_equal(f$share_pct[1], 100 * 150 / 295)
+  expect_equal(unname(breakdown_choices(d$sites)), c("filiere", "inventory_sector", "zone"))
   testServer(mod_filieres_server, args = list(data = d, ctx = ctx_for(d)), {
-    expect_no_error(output$chart)
-    expect_no_error(output$table)
+    for (by in c("filiere", "inventory_sector", "zone")) {
+      session$setInputs(by = by)
+      expect_no_error(output$chart)
+      expect_no_error(output$table)
+    }
+    session$setInputs(by = "zone")
+    expect_equal(sort(unique(groups())), c("Dunkerque", "Fos-Berre", "Hors zone industrielle"))
+    expect_equal(output$table_title, "Détail par zone industrielle")
   })
 })
 

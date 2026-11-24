@@ -15,7 +15,8 @@ attach_private(sites, private_sites, identifiers = NULL)
 }
 \value{
 sites with \code{private_perimeter}, \code{private_filiere}, \code{pnc},
-\code{site_situation}, \code{headcount}, \code{private_basin}; attribute \code{unmatched} =
+\code{site_situation}, \code{headcount}, \code{private_basin}, \code{private_secten},
+\code{private_citepa}; attribute \code{unmatched} =
 internal rows without a public site
 }
 \description{

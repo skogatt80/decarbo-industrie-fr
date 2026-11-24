@@ -113,17 +113,57 @@ chart_trajectory <- function(sites, trajectory, keep = TRUE, title = "Trajectoir
 #' @return ggplot
 #' @export
 chart_filieres <- function(sites, title = "Émissions par filière") {
-  s <- sites[sites$active %in% TRUE & !is.na(sites$ges), , drop = FALSE]
-  d <- stats::aggregate(ges ~ filiere, s, sum)
-  d$n <- as.integer(table(s$filiere)[d$filiere])
+  chart_breakdown(sites, sites$filiere, title, FILIERE_COLORS)
+}
+
+#' Group of each site for a breakdown
+#'
+#' `zone`: the industrial zone of the site ("Hors zone industrielle" otherwise);
+#' any other value is a column of the sites (`filiere`, `inventory_sector`, or
+#' the internal `private_secten`, `private_citepa`, `private_basin`).
+#' @param sites prepared sites
+#' @param by breakdown
+#' @param zones result of [industrial_zones()], for `zone`
+#' @return character vector, "Non renseigné" when unknown
+#' @export
+site_groups <- function(sites, by, zones = NULL) {
+  if (by == "zone") {
+    g <- rep("Hors zone industrielle", nrow(sites))
+    for (i in seq_len(nrow(zones))) {
+      g[sites$insee_code %in% zones$insee_codes[[i]]] <- zones$zone_name[i]
+    }
+    return(g)
+  }
+  g <- if (is.null(sites[[by]])) rep(NA_character_, nrow(sites)) else as.character(sites[[by]])
+  g[is_blank(g)] <- "Non renseigné"
+  g
+}
+
+#' Emissions of the active sites by group (latest year)
+#' @param sites prepared sites
+#' @param groups group of each site ([site_groups()])
+#' @param title chart title
+#' @param palette named colours of the groups; NULL: one colour for every bar
+#' @return ggplot
+#' @export
+chart_breakdown <- function(sites, groups, title, palette = NULL) {
+  keep <- sites$active %in% TRUE & !is.na(sites$ges)
+  s <- data.frame(group = groups[keep], ges = sites$ges[keep])
+  d <- stats::aggregate(ges ~ group, s, sum)
+  d$n <- as.integer(table(s$group)[d$group])
   d$sites <- paste(d$n, ifelse(d$n > 1, "sites", "site"))
-  d$tooltip <- sprintf("%s\n%s · %s", d$filiere, format_tonnes(d$ges), d$sites)
-  d$filiere <- stats::reorder(d$filiere, d$ges)
-  ggplot2::ggplot(d, ggplot2::aes(x = .data$ges / 1e6, y = .data$filiere, fill = .data$filiere)) +
-    ggiraph::geom_col_interactive(ggplot2::aes(tooltip = .data$tooltip, data_id = .data$filiere),
+  d$tooltip <- sprintf("%s\n%s · %s", d$group, format_tonnes(d$ges), d$sites)
+  d$group <- stats::reorder(d$group, d$ges)
+  fill <- if (is.null(palette)) {
+    ggplot2::scale_fill_manual(values = stats::setNames(rep(SERIES_COLOR, nrow(d)), d$group))
+  } else {
+    ggplot2::scale_fill_manual(values = colors_for(as.character(d$group), palette))
+  }
+  ggplot2::ggplot(d, ggplot2::aes(x = .data$ges / 1e6, y = .data$group, fill = .data$group)) +
+    ggiraph::geom_col_interactive(ggplot2::aes(tooltip = .data$tooltip, data_id = .data$group),
                                   show.legend = FALSE) +
     ggplot2::geom_text(ggplot2::aes(label = .data$sites), hjust = -0.1, size = 3) +
-    ggplot2::scale_fill_manual(values = colors_for(as.character(d$filiere), FILIERE_COLORS)) +
+    fill +
     ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.15))) +
     ggplot2::labs(title = title, x = "Mt CO2e", y = NULL,
                   caption = "Sites actifs, dernière année disponible") +
