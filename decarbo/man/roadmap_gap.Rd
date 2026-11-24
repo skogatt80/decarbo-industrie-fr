@@ -22,5 +22,6 @@ list(level_t, target_t, remaining_t, remaining_pct, year)
 }
 \description{
 Reachable level = latest observed level minus the weighted abatement of the
-projects commissioned by \code{target_year}; compared with the rebased target.
+projects commissioned after that year and by \code{target_year}; compared with the
+rebased target.
 }

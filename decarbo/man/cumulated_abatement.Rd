@@ -4,7 +4,7 @@
 \alias{cumulated_abatement}
 \title{Abatement cumulated by the projects commissioned at each year}
 \usage{
-cumulated_abatement(projects, years, weighted = FALSE)
+cumulated_abatement(projects, years, weighted = FALSE, after = -Inf)
 }
 \arguments{
 \item{projects}{active projects}
@@ -12,10 +12,14 @@ cumulated_abatement(projects, years, weighted = FALSE)
 \item{years}{years}
 
 \item{weighted}{weight by the commissioning probability}
+
+\item{after}{latest observed year}
 }
 \value{
 numeric vector
 }
 \description{
-Abatement cumulated by the projects commissioned at each year
+Only the projects commissioned after \code{after} count: those commissioned
+earlier are already in the observed emissions (the original dashboard
+counted them twice).
 }

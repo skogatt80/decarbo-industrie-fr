@@ -55,6 +55,15 @@ test_that("with the overlay: badge, internal indicators and register", {
   })
   testServer(mod_trajectories_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
     expect_match(html_of(output$kpis), "TOP 50 : écart restant en 2030")
+    expect_match(html_of(output$kpis), "COP régionale (interne)", fixed = TRUE)
+    session$setInputs(perimeter = "all")
+    expect_no_error(output$trajectory)
+  })
+  expect_equal(d$trajectories$cop_region$region_code, "32")
+  expect_null(regional_target(d, territory("region", "11")))
+  testServer(mod_zones_server, args = list(data = d, ctx = ctx_for(d, "zone", "dunkerque")), {
+    expect_match(html_of(output$page), "Impact des projets")
+    expect_no_error(output$impact)
   })
   testServer(mod_regulatory_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
     session$setInputs(pnc_by = "perimeter", price = 70)

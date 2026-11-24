@@ -9,7 +9,9 @@ chart_trajectory(
   trajectory,
   keep = TRUE,
   title = "Trajectoire des émissions",
-  until = 2030
+  until = 2030,
+  projects = NULL,
+  secondary = NULL
 )
 }
 \arguments{
@@ -22,10 +24,17 @@ chart_trajectory(
 \item{title}{chart title}
 
 \item{until}{last year shown}
+
+\item{projects}{internal projects (\code{\link[=clean_private_projects]{clean_private_projects()}}), or NULL}
+
+\item{secondary}{a second trajectory to show, or NULL}
 }
 \value{
 ggplot
 }
 \description{
-Observed emissions against a target trajectory
+Optionally with a second reference (another target, rebased the same way)
+and the level reachable with the roadmap projects (\code{\link[=project_projection]{project_projection()}}):
+a step line weighted by the commissioning probability, within a band from
+the certain projects only to every active project.
 }

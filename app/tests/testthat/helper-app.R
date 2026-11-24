@@ -125,6 +125,8 @@ write_private_fixture <- function(dir) {
     "Aide FR - Situation" = c("Lauréat", NA, NA), "Aide FR - Montant" = c("100000", NA, NA),
     "Puissance élec (MW)" = c("10", "2", NA), check.names = FALSE
   ), file.path(dir, "Base_projets.xlsx"))
+  writexl::write_xlsx(data.frame("COP régionale" = "-0.44", "Année de référence COP" = "2019",
+                                 check.names = FALSE), file.path(dir, "obj decarbo.xlsx"))
   invisible(dir)
 }
 

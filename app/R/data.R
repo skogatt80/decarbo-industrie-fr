@@ -29,6 +29,13 @@ app_data <- function(dir = curated_dir(), private = private_allowed(),
   )
 }
 
+# Regional COP target (private overlay) when the territory is its region.
+regional_target <- function(data, terr) {
+  cop <- data$trajectories$cop_region
+  if (is.null(cop) || terr$level != "region" || !identical(terr$code, cop$region_code)) return(NULL)
+  cop
+}
+
 # Projects of the private overlay in a territory (unlinked ones count for France).
 territory_projects <- function(data, sites, terr) {
   p <- data$private$projects

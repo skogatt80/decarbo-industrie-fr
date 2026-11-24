@@ -115,7 +115,8 @@ mod_synthesis_server <- function(id, data, ctx) {
     render_chart(output, "trajectory", function() {
       s <- ctx$sites()
       if (!has_emissions(s)) return("Pas de données pour ce territoire")
-      chart_trajectory(s, data$trajectories[[ctx$snbc()]], title = ctx$terr()$name)
+      chart_trajectory(s, data$trajectories[[ctx$snbc()]], title = ctx$terr()$name,
+                       secondary = regional_target(data, ctx$terr()))
     }, width = 10.5, height = 3.1)
   })
 }

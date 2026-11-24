@@ -37,6 +37,24 @@ test_that("internal attributes are attached to public sites by SIRET", {
   expect_equal(attr(out, "unmatched")$site_ref, "hors")
 })
 
+test_that("regional COP target of the objectives file", {
+  raw <- function(pct, base = "2019") {
+    detect_columns(data.frame("Sites" = c("Arc", "Eqiom"), "obj 2030" = c("-0.5", "-0.6"),
+                              "COP régionale" = c(pct, NA), "Année de référence COP" = c(base, NA),
+                              check.names = FALSE), COP_COLUMNS)
+  }
+  cop <- cop_trajectory(raw("-0.44"), "32")
+  expect_equal(cop$points, data.frame(year = c(2019L, 2030L), pct = c(100, 56)))
+  expect_true(cop$private)
+  expect_equal(cop$region_code, "32")
+  expect_equal(cop_trajectory(raw("-44 %"))$points$pct, c(100, 56))  # percentage written out
+  expect_equal(cop_trajectory(raw("-0.44", NA))$base_year, 2019L)    # default base year
+  expect_null(cop_trajectory(raw(NA)))
+  typo <- detect_columns(data.frame("COP régionale" = "-0.44", "Année obj COP" = "20230",
+                                    check.names = FALSE), COP_COLUMNS)
+  expect_equal(cop_trajectory(typo)$points$year, c(2019L, 2030L))  # "20230" read as 2030
+})
+
 test_that("the private folder is optional", {
   skip_if_not_installed("writexl")
   dir <- withr::local_tempdir()
@@ -53,6 +71,12 @@ test_that("the private folder is optional", {
                "zone_x,Cible interne,2019,2030,50,false,interne"),
              file.path(dir, "trajectoires.csv"))
   out <- suppressWarnings(read_private(make_sites(), dir = dir))
+  expect_true(out$trajectories$zone_x$private)
+  expect_null(out$trajectories$cop_region)
+  writexl::write_xlsx(data.frame("COP régionale" = "-0.44", check.names = FALSE),
+                      file.path(dir, "obj décarbo.xlsx"))
+  out <- suppressWarnings(read_private(make_sites(), dir = dir))
+  expect_equal(out$trajectories$cop_region$region_code, "32")  # region of the internal sites
   expect_true(out$trajectories$zone_x$private)
   expect_equal(out$sites$private_perimeter[1], "TOP 50 national")
   expect_equal(nrow(out$projects), 5)

@@ -12,15 +12,22 @@ theme_decarbo <- function() {
 }
 
 #' Observed emissions against a target trajectory
+#'
+#' Optionally with a second reference (another target, rebased the same way)
+#' and the level reachable with the roadmap projects ([project_projection()]):
+#' a step line weighted by the commissioning probability, within a band from
+#' the certain projects only to every active project.
 #' @param sites prepared sites
 #' @param trajectory one element of [load_trajectories()]
 #' @param keep logical filter
 #' @param title chart title
 #' @param until last year shown
+#' @param projects internal projects ([clean_private_projects()]), or NULL
+#' @param secondary a second trajectory to show, or NULL
 #' @return ggplot
 #' @export
 chart_trajectory <- function(sites, trajectory, keep = TRUE, title = "Trajectoire des émissions",
-                             until = 2030) {
+                             until = 2030, projects = NULL, secondary = NULL) {
   d <- trajectory_vs_target(sites, trajectory, keep, until)
   gap <- gap_to_target(sites, trajectory, keep)
   cov <- coverage(sites, keep)
@@ -39,21 +46,65 @@ chart_trajectory <- function(sites, trajectory, keep = TRUE, title = "Trajectoir
   obs$tooltip <- paste0(obs$year, " : ", format_tonnes(obs$observed_t),
                         ifelse(is.na(obs$target_t), "",
                                paste0(" (cible ", format_tonnes(obs$target_t), ")")))
-  ggplot2::ggplot(d, ggplot2::aes(x = .data$year)) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$target_t / 1e6), data = d[!is.na(d$target_t), ],
-                       linetype = "dashed", colour = "grey40") +
-    ggplot2::geom_line(ggplot2::aes(y = .data$observed_t / 1e6), data = obs, colour = SERIES_COLOR,
-                       linewidth = 1) +
+  proj <- project_projection(sites, projects, keep, until)
+  second <- if (!is.null(secondary) && !identical(secondary$name, trajectory$name)) {
+    s2 <- trajectory_vs_target(sites, secondary, keep, until)
+    s2[!is.na(s2$target_t), , drop = FALSE]
+  }
+  # one key per line: colour and line type both carry it (legend below)
+  keys <- c(obs = "Émissions observées", target = trajectory$label,
+            second = if (!is.null(second)) secondary$label,
+            proj = if (!is.null(proj)) "Avec les projets (pondéré)")
+  colours <- stats::setNames(c(obs = SERIES_COLOR, target = "grey35", second = "#8e5ea2",
+                               proj = "#b8432a")[names(keys)], keys)
+  linetypes <- stats::setNames(c(obs = "solid", target = "dashed", second = "dotted",
+                                 proj = "longdash")[names(keys)], keys)
+  g <- ggplot2::ggplot(d, ggplot2::aes(x = .data$year))
+  if (!is.null(proj)) {
+    proj$tooltip <- sprintf("%d avec les projets : %s\n(certains seuls : %s ; tous : %s)",
+                            proj$year, format_tonnes(proj$weighted_t),
+                            format_tonnes(proj$certain_t), format_tonnes(proj$all_t))
+    note <- paste0(
+      "\nProjets (données internes) : %d mis en service après %d, abattement pondéré par la ",
+      "probabilité ; zone : projets certains seuls à tous les projets. FiD renseignée : %d/%d."
+    )
+    caption <- paste0(caption, sprintf(note, attr(proj, "n_projects"), min(proj$year),
+                                       attr(proj, "n_fid"), attr(proj, "n_projects")))
+    g <- g +
+      ggplot2::geom_ribbon(ggplot2::aes(x = .data$year, ymin = .data$all_t / 1e6,
+                                        ymax = .data$certain_t / 1e6),
+                           data = proj, fill = "#b8432a", alpha = 0.12, inherit.aes = FALSE) +
+      ggplot2::geom_step(ggplot2::aes(y = .data$weighted_t / 1e6, colour = keys[["proj"]],
+                                      linetype = keys[["proj"]]), data = proj, linewidth = 0.8) +
+      ggiraph::geom_point_interactive(
+        ggplot2::aes(y = .data$weighted_t / 1e6, tooltip = .data$tooltip,
+                     data_id = paste0("p", .data$year)),
+        data = proj, colour = "#b8432a", size = 1
+      )
+  }
+  if (!is.null(second)) {
+    g <- g + ggplot2::geom_line(ggplot2::aes(y = .data$target_t / 1e6, colour = keys[["second"]],
+                                             linetype = keys[["second"]]),
+                                data = second, linewidth = 0.7)
+  }
+  g +
+    ggplot2::geom_line(ggplot2::aes(y = .data$target_t / 1e6, colour = keys[["target"]],
+                                    linetype = keys[["target"]]),
+                       data = d[!is.na(d$target_t), ]) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$observed_t / 1e6, colour = keys[["obs"]],
+                                    linetype = keys[["obs"]]), data = obs, linewidth = 1) +
     ggiraph::geom_point_interactive(
       ggplot2::aes(y = .data$observed_t / 1e6, tooltip = .data$tooltip, data_id = .data$year),
       data = obs, colour = SERIES_COLOR
     ) +
+    ggplot2::scale_colour_manual(NULL, values = colours, breaks = unname(keys)) +
+    ggplot2::scale_linetype_manual(NULL, values = linetypes, breaks = unname(keys)) +
     ggplot2::labs(title = title, x = NULL, y = "Mt CO2e", caption = caption,
-                  subtitle = sprintf("Cible (tirets) : %s · %s · écart %s %%", trajectory$label,
+                  subtitle = sprintf("Cible : %s · %s · écart %s %%", trajectory$label,
                                      gap$label, formatC(gap$gap_pct, format = "f", digits = 1,
                                                         decimal.mark = ","))) +
     ggplot2::expand_limits(y = 0) +
-    theme_decarbo()
+    theme_decarbo() + ggplot2::theme(legend.position = "bottom")
 }
 
 #' Emissions of the active sites by filière (latest year)

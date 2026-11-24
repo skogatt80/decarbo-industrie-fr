@@ -46,6 +46,9 @@ mod_trajectories_server <- function(id, data, ctx) {
         gap_stat("TOP 50 national", tr$plan50, is_perim(s, PERIMETERS[1])),
         gap_stat("Industriels soumis à l'ETS", tr$ets, is_perim(s, PERIMETERS[3])),
         gap_stat("Tous les sites", tr[[ctx$snbc()]], TRUE),
+        if (!is.null(cop <- regional_target(data, ctx$terr()))) {
+          gap_stat("COP régionale (interne)", cop, TRUE)
+        },
         stat("Contrats TOP 50 en avance", sprintf("%d / %d", ahead, compared),
              sprintf("%d contrats dans le territoire, %d comparables", nrow(pr), compared))
       )
@@ -69,7 +72,9 @@ mod_trajectories_server <- function(id, data, ctx) {
       if (!has_emissions(s, keep)) return("Pas de données pour ce périmètre")
       traj <- if (p == "all") data$trajectories[[ctx$snbc()]] else
         trajectory_for_perimeter(p, data$trajectories, ctx$snbc())
-      chart_trajectory(s, traj, keep, title = if (p == "all") "Tous les sites" else p)
+      chart_trajectory(s, traj, keep, title = if (p == "all") "Tous les sites" else p,
+                       projects = territory_projects(data, s, ctx$terr()),
+                       secondary = if (p == "all") regional_target(data, ctx$terr()))
     }, width = 10.5, height = 4.8)
 
     render_chart(output, "contracts", function() {

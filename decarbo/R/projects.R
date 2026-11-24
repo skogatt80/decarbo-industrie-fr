@@ -135,25 +135,66 @@ active_projects <- function(projects, site_ids = NULL) {
 }
 
 #' Abatement cumulated by the projects commissioned at each year
+#'
+#' Only the projects commissioned after `after` count: those commissioned
+#' earlier are already in the observed emissions (the original dashboard
+#' counted them twice).
 #' @param projects active projects
 #' @param years years
 #' @param weighted weight by the commissioning probability
+#' @param after latest observed year
 #' @return numeric vector
 #' @export
-cumulated_abatement <- function(projects, years, weighted = FALSE) {
+cumulated_abatement <- function(projects, years, weighted = FALSE, after = -Inf) {
   if (is.null(projects) || nrow(projects) == 0) return(rep(0, length(years)))
   w <- if (weighted) projects$probability else rep(1, nrow(projects))
   w[is.na(w)] <- 0
   vapply(years, function(y) {
-    on <- projects$commissioning_year <= y
+    on <- projects$commissioning_year <= y & projects$commissioning_year > after
     sum(projects$abatement_t[on] * w[on])
   }, numeric(1))
+}
+
+#' Emission level reachable with the roadmap projects, year by year
+#'
+#' From the latest observed level of the active sites, minus the abatement of
+#' the active projects commissioned after that year: `certain_t` counts only the
+#' certain or commissioned projects, `weighted_t` weighs every project by its
+#' commissioning probability, `all_t` counts every project in full.
+#' @param sites prepared sites
+#' @param projects result of [clean_private_projects()]
+#' @param keep logical filter on sites
+#' @param until last year
+#' @return data.frame(year, certain_t, weighted_t, all_t) with attributes
+#'   `n_projects` and `n_fid` (projects with a FID year), or NULL without project
+#' @export
+project_projection <- function(sites, projects, keep = TRUE, until = 2030) {
+  d <- emission_series(sites, keep)
+  if (nrow(d) == 0 || is.null(projects) || nrow(projects) == 0) return(NULL)
+  last <- max(d$year)
+  kept <- sites$site_id[rep_len(keep, nrow(sites)) %in% TRUE]
+  act <- active_projects(projects, kept)
+  act <- act[act$commissioning_year > last, , drop = FALSE]
+  if (nrow(act) == 0 || until <= last) return(NULL)
+  level <- d$emissions_t[d$year == last]
+  years <- seq(last, until)
+  sure <- act[act$status %in% c("Certain", "Mis en service"), , drop = FALSE]
+  out <- data.frame(
+    year = years,
+    certain_t = pmax(level - cumulated_abatement(sure, years), 0),
+    weighted_t = pmax(level - cumulated_abatement(act, years, weighted = TRUE), 0),
+    all_t = pmax(level - cumulated_abatement(act, years), 0)
+  )
+  attr(out, "n_projects") <- nrow(act)
+  attr(out, "n_fid") <- sum(!is.na(act$fid_year))
+  out
 }
 
 #' Remaining gap to a target once the roadmap projects are counted
 #'
 #' Reachable level = latest observed level minus the weighted abatement of the
-#' projects commissioned by `target_year`; compared with the rebased target.
+#' projects commissioned after that year and by `target_year`; compared with the
+#' rebased target.
 #' @param sites prepared sites
 #' @param projects result of [clean_private_projects()]
 #' @param trajectory one element of [load_trajectories()]
@@ -167,11 +208,13 @@ roadmap_gap <- function(sites, projects, trajectory, keep = TRUE, target_year = 
   if (is.null(projects) || nrow(projects) == 0) return(empty)
   d <- trajectory_vs_target(sites, trajectory, keep, until = target_year)
   if (nrow(d) == 0 || all(is.na(d$observed_t))) return(empty)
-  observed <- d$observed_t[d$year == max(d$year[!is.na(d$observed_t)])]
+  last <- max(d$year[!is.na(d$observed_t)])
+  observed <- d$observed_t[d$year == last]
   target <- d$target_t[d$year == target_year]
   if (is.na(target) || target <= 0) return(empty)
   kept <- sites$site_id[rep_len(keep, nrow(sites)) %in% TRUE]
-  abated <- cumulated_abatement(active_projects(projects, kept), target_year, weighted = TRUE)
+  abated <- cumulated_abatement(active_projects(projects, kept), target_year, weighted = TRUE,
+                                after = last)
   level <- max(observed - abated, 0)
   list(level_t = level, target_t = target, remaining_t = level - target,
        remaining_pct = 100 * (level / target - 1), year = target_year)

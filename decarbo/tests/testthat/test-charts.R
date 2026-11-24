@@ -38,6 +38,28 @@ test_that("many incomplete years are summarised in the caption", {
   expect_match(g$labels$caption, "Années incomplètes : 4 années entre 2015 et 2021")
 })
 
+test_that("trajectory with the projects and a second reference", {
+  s <- make_sites()
+  s$ges_2025 <- s$ges_2025 * 1000
+  traj <- load_trajectories(refs_dir())
+  raw <- detect_columns(raw_projects(), PROJECT_COLUMNS)
+  internal_sites <- data.frame(site_ref = c("acier", "verre"),
+                               name = c("Aciérie", "Verrerie d'Arques"),
+                               siret = c("56209442500468", "11111111100011"))
+  p <- clean_private_projects(raw, internal_sites, s)
+  g <- chart_trajectory(s, traj$snbc2, projects = p, secondary = traj$plan50)
+  builds(g)
+  expect_match(g$labels$caption, "Projets (données internes) : 2 mis en service après 2025",
+               fixed = TRUE)
+  keys <- ggplot2::ggplot_build(g)$plot$scales$get_scales("colour")$get_limits()
+  expect_setequal(keys, c("Émissions observées", traj$snbc2$label, traj$plan50$label,
+                          "Avec les projets (pondéré)"))
+  # same trajectory twice: one line; no project: no projection
+  same <- chart_trajectory(s, traj$snbc2, secondary = traj$snbc2)
+  expect_length(ggplot2::ggplot_build(same)$plot$scales$get_scales("colour")$get_limits(), 2)
+  expect_false(grepl("Projets", same$labels$caption))
+})
+
 test_that("charts carry tooltips for the app", {
   s <- make_sites()
   traj <- load_trajectories(refs_dir())

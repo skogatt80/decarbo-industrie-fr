@@ -56,6 +56,13 @@ PROJECT_COLUMNS <- list(
   contact_techno = "contact techno"
 )
 
+# Regional COP parameters of the internal objectives file (first row only; the
+# per-site objectives of that file are not read, the public contracts are).
+COP_COLUMNS <- list(
+  cop_base_year = "annee de reference cop", cop_target_year = c("annee obj.*cop", "annee cible"),
+  cop_pct = "cop regionale"
+)
+
 # Columns never kept (personal data).
 PERSONAL_COLUMNS <- c("author", "contact_dreets", "contact_sector", "contact_techno")
 
@@ -287,12 +294,42 @@ clean_private_projects <- function(raw, private_sites, sites, identifiers = NULL
   p
 }
 
+#' Regional COP target of the internal objectives file
+#'
+#' The reduction (a fraction such as -0.44, or a percentage) is read on the
+#' first filled row, with its base year (2019 by default) and target year (2030
+#' by default, also when the year read is not plausible: the original file says
+#' "20230").
+#' @param raw result of [detect_columns()] with `COP_COLUMNS`
+#' @param region_code region the target applies to
+#' @return a trajectory (`cop_region`, `private = TRUE`), NULL without reduction
+#' @export
+cop_trajectory <- function(raw, region_code = NA_character_) {
+  first <- function(x, default) {
+    x <- x[!is.na(x) & x >= 1990 & x <= 2100]
+    if (length(x)) x[1] else default
+  }
+  pct <- as_number(sub("%", "", raw$cop_pct, fixed = TRUE))
+  pct <- pct[!is.na(pct)][1]
+  if (is.na(pct)) return(NULL)
+  if (abs(pct) <= 1) pct <- 100 * pct
+  base <- first(as.integer(as_number(raw$cop_base_year)), 2019L)
+  target <- first(as.integer(as_number(raw$cop_target_year)), 2030L)
+  if (target <= base) target <- 2030L
+  list(name = "cop_region", label = "COP régionale industrie (interne)", base_year = base,
+       provisional = FALSE, source = "Fichier d'objectifs interne (prive/)", private = TRUE,
+       region_code = region_code,
+       points = data.frame(year = c(base, target), pct = c(100, 100 + pct)))
+}
+
 #' Read the private overlay
 #'
 #' Looks in `dir` for the internal site file (name containing `_site`) and the
 #' project file (`_projet`), and for `trajectoires.csv` (internal targets, same
-#' columns as `referentiels/trajectories.csv`). The site objectives come from
-#' the public contracts (`top50_objectives`).
+#' columns as `referentiels/trajectories.csv`). From the objectives file (name
+#' starting with `obj`), only the regional COP target is read
+#' ([cop_trajectory()]): the site objectives come from the public contracts
+#' (`top50_objectives`).
 #' Returns NULL when the folder or the site file is missing: the app then runs
 #' on public data only.
 #' @param sites prepared public sites
@@ -325,6 +362,14 @@ read_private <- function(sites, identifiers = NULL, dir = private_dir()) {
   }
   trajectory_file <- file.path(dir, "trajectoires.csv")
   trajectories <- if (file.exists(trajectory_file)) load_trajectories(file = trajectory_file)
+  objectives_file <- pick("^obj")
+  if (!is.null(objectives_file)) {
+    # the COP applies to the region of the internal sites
+    regions <- table(enriched$region_code[!is.na(enriched$private_perimeter)])
+    region <- if (length(regions)) names(regions)[which.max(regions)] else NA_character_
+    cop <- cop_trajectory(detect_columns(read_sheet(objectives_file), COP_COLUMNS), region)
+    if (!is.null(cop)) trajectories$cop_region <- cop
+  }
   list(sites = enriched, projects = projects, unmatched_sites = attr(enriched, "unmatched"),
        trajectories = trajectories)
 }

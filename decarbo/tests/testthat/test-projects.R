@@ -88,3 +88,24 @@ test_that("cumulated abatement and remaining gap to the target", {
   expect_equal(g$level_t, max(145 - 11000, 0))
   expect_true(is.na(roadmap_gap(s, NULL, traj$snbc2)$level_t))
 })
+
+test_that("projects commissioned before the latest observed year are not counted twice", {
+  act <- active_projects(clean_fixture())
+  expect_equal(cumulated_abatement(act, 2030, after = 2028), 0)
+  expect_equal(cumulated_abatement(act, 2030, after = 2027), 12000)
+  s <- make_sites()
+  s$ges_2025 <- s$ges_2025 * 1000  # 145 kt in 2025
+  pr <- project_projection(s, clean_fixture())
+  expect_equal(pr$year, 2025:2030)
+  expect_equal(attr(pr, "n_projects"), 2)  # p1 and p2, commissioned in 2028
+  expect_equal(attr(pr, "n_fid"), 1)
+  at_2028 <- pr[pr$year == 2028, ]
+  expect_equal(c(at_2028$certain_t, at_2028$weighted_t, at_2028$all_t),
+               c(145000 - 10000, 145000 - 11000, 145000 - 12000))
+  expect_equal(pr$weighted_t[pr$year == 2027], 145000)
+  early <- clean_fixture()
+  early$commissioning_year[1] <- 2020  # already in the observed emissions
+  expect_equal(attr(project_projection(s, early), "n_projects"), 1)
+  expect_null(project_projection(s, NULL))
+  expect_null(project_projection(s, clean_fixture(), until = 2025))
+})

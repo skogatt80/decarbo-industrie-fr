@@ -19,8 +19,10 @@ NULL or list(sites, projects, unmatched_sites, trajectories)
 \description{
 Looks in \code{dir} for the internal site file (name containing \verb{_site}) and the
 project file (\verb{_projet}), and for \code{trajectoires.csv} (internal targets, same
-columns as \code{referentiels/trajectories.csv}). The site objectives come from
-the public contracts (\code{top50_objectives}).
+columns as \code{referentiels/trajectories.csv}). From the objectives file (name
+starting with \code{obj}), only the regional COP target is read
+(\code{\link[=cop_trajectory]{cop_trajectory()}}): the site objectives come from the public contracts
+(\code{top50_objectives}).
 Returns NULL when the folder or the site file is missing: the app then runs
 on public data only.
 }

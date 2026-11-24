@@ -33,6 +33,9 @@ mod_zones_server <- function(id, data, ctx) {
         bslib::navset_card_underline(
           full_screen = TRUE,
           bslib::nav_panel("Trajectoire", chart_block(ns("trajectory"), "480px")),
+          if (has_private_projects(data)) {
+            bslib::nav_panel("Impact des projets", chart_block(ns("impact"), "480px"))
+          },
           bslib::nav_panel("Sites de la zone", reactable::reactableOutput(ns("sites")))
         )
       )
@@ -102,6 +105,19 @@ mod_zones_server <- function(id, data, ctx) {
       s <- ctx$sites()
       if (!has_emissions(s)) return("Pas d'émissions déclarées dans cette zone")
       chart_trajectory(s, trajectory(), title = ctx$terr()$name)
+    }, width = 10.5, height = 4.8)
+
+    # Kept apart from the trajectory, as in the original dashboard: "are we on
+    # track?" and "what will the projects change?" are two questions.
+    render_chart(output, "impact", function() {
+      req(is_zone())
+      s <- ctx$sites()
+      p <- territory_projects(data, s, ctx$terr())
+      if (is.null(project_projection(s, p))) {
+        return("Aucun projet à venir avec un abattement dans cette zone")
+      }
+      chart_trajectory(s, trajectory(), title = paste(ctx$terr()$name, ": effet des projets"),
+                       projects = p)
     }, width = 10.5, height = 4.8)
 
     output$sites <- reactable::renderReactable({

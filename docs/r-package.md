@@ -56,6 +56,11 @@ noms d'objets libres. Les tests n'utilisent que des données synthétiques (`tes
 - Les millésimes manquants restent manquants : pas de report ni d'extrapolation plate.
 - Rien n'est jamais réécrit dans les Excel internes (l'ancien `ecrire_excel = TRUE` est supprimé).
 - Un bug de complétion des SIRET courts est corrigé dans `normalize_siret()`.
+- Projection des projets (`project_projection()`, `roadmap_gap()`) : seuls les projets mis en service
+  **après** la dernière année observée sont retirés du niveau observé. L'original retirait aussi les
+  projets déjà mis en service, déjà inclus dans les émissions observées (double compte).
+- `chart_trajectory(projects =, secondary =)` : marche pondérée par la probabilité de mise en service,
+  fourchette (projets certains seuls, tous les projets actifs) et seconde cible (COP régionale).
 
 ## Règles métier conservées (couvertes par `test-projects.R` et `test-private.R`)
 
@@ -92,3 +97,6 @@ et celui des projets (`_projet`). Si le dossier ou le fichier des sites manque, 
   internes. Une cible du même nom qu'une cible publique la remplace dans l'appli (`private = TRUE`), par
   exemple `zibac_dunkerque` : phase 2 du dossier DKarbonation (−46 % en 2030, −81 % en 2050 par rapport à
   2019) au lieu de la phase 1 publiée (−30 % en 2030 par rapport à 2020, neutralité en 2050).
+- Fichier d'objectifs (nom commençant par `obj`) : seule la cible COP régionale est lue
+  (`cop_trajectory()`, première ligne renseignée ; une année cible invraisemblable comme « 20230 » devient
+  2030). Elle s'applique à la région où se trouvent les sites internes rattachés.
