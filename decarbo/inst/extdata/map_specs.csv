@@ -1,0 +1,16 @@
+id,title,subtitle,perimeters,color_by,size_by,labels,label_n,zone
+tous_sites,Sites industriels émetteurs — {territoire},Couleur = périmètre · taille = émissions,,perimeter,ges,none,0,FALSE
+top50,TOP 50 national — {territoire},Sites des contrats de transition écologique,TOP 50 national,perimeter,ges,all,0,FALSE
+top_regional,TOP régional — {territoire},Plus gros émetteurs de la région hors TOP 50,TOP régional,perimeter,ges,all,0,FALSE
+top_emetteurs,Plus gros émetteurs — {territoire},TOP 50 et TOP régional,TOP 50 national;TOP régional,perimeter,ges,all,0,FALSE
+zone_taille_fixe,Zone industrielle — {territoire},Zoom sur la principale zone industrielle,,perimeter,fixed,all,0,TRUE
+ets,Industriels soumis à l'ETS — {territoire},Taille = émissions vérifiées,Industriel soumis à l'ETS,perimeter,ges,none,0,FALSE
+ets_top,Industriels soumis à l'ETS — {territoire},15 plus gros émetteurs nommés,Industriel soumis à l'ETS,perimeter,ges,top,15,FALSE
+tous_taille_fixe_top15,Sites industriels — {territoire},Taille uniforme · 15 plus gros émetteurs nommés,,perimeter,fixed,top,15,FALSE
+filiere,Filières — {territoire},Couleur = filière · forme = périmètre · taille = émissions,,filiere,ges,none,0,FALSE
+filiere_taille_fixe,Filières — {territoire},Couleur = filière · forme = périmètre,,filiere,fixed,none,0,FALSE
+top_filiere,Filières des plus gros émetteurs — {territoire},TOP 50 et TOP régional,TOP 50 national;TOP régional,filiere,ges,all,0,FALSE
+ets_filiere,Filières des industriels ETS — {territoire},Couleur = filière,Industriel soumis à l'ETS,filiere,ges,none,0,FALSE
+fuite_carbone,Exposition aux fuites de carbone — {territoire},Décision déléguée (UE) 2019/708 · 12 plus gros émetteurs nommés,,carbon_leakage,ges,top,12,FALSE
+fuite_carbone_taille_fixe,Exposition aux fuites de carbone — {territoire},Taille uniforme,,carbon_leakage,fixed,none,0,FALSE
+aides_decarbonation,Aides ADEME à la décarbonation — {territoire},Couleur = site aidé (familles décarbonation) · taille = émissions,,aid,ges,top,12,FALSE

@@ -1,0 +1,10 @@
+zone_id,zone_name,insee_codes,note
+dunkerque,Dunkerque,59094;59155;59183;59271;59273;59359,"Port et zone industrielle de Dunkerque (communes des sites de la base)"
+fos_berre,Fos-Berre,13014;13026;13039;13056,"Fos-sur-Mer, Lavéra (Martigues), Berre, La Mède"
+estuaire_seine,Estuaire de la Seine,76305;76341;76351;76384;76476;76489;76533;76592;76660,"Le Havre, Gonfreville-l'Orcher, Port-Jérôme"
+vallee_chimie,Vallée de la chimie,69152;69199;69276;69387,"Sud lyonnais (Feyzin, Saint-Fons, Pierre-Bénite)"
+roussillon,Plateforme des Roches-Roussillon,38344;38378;38468,"Isère, plateforme chimique"
+carling_saint_avold,Carling-Saint-Avold,57123;57240;57606,"Plateforme de Carling"
+lacq,Bassin de Lacq,64300;64396;64410;64443,"Lacq, Mourenx, Mont, Pardies"
+estuaire_loire,Estuaire de la Loire,44052;44103;44184,"Donges, Montoir-de-Bretagne, Saint-Nazaire"
+chalampe_ottmarsheim,Chalampé-Ottmarsheim,68064;68144;68253,"Plateforme rhénane"

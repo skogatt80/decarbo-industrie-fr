@@ -1,0 +1,12 @@
+pattern,family,note
+grands projets industriels de decarbonation|\bdecarb|decarbonation de l.industrie|zero fossile|\bindusee\b,Décarbonation de l'industrie,"ADEME industrial decarbonisation calls (DECARB IND, DECARB FLASH, IndusEE, large projects)"
+chaleur fatale|recuperation de chaleur|vapeur fatale,Chaleur fatale,waste heat recovery
+reseaux? de (chaleur|froid)|\brcu\b,Réseaux de chaleur,district heating and cooling networks
+\bbciat\b|\bbcib\b|biomasse|chaufferie bois|bois energie,Chaleur biomasse,"biomass heat (BCIAT, BCIB, Fonds Chaleur)"
+geotherm|aerotherm|thalassotherm|solaire thermique|chaleur renouvelable|renouvelables thermiques|pompes? a chaleur,Autres chaleurs renouvelables,"geothermal, solar thermal, heat pumps"
+methanis|biogaz|biomethane|\bcsr\b|combustibles? solides? de recuperation,"CSR, biogaz et méthanisation",refuse-derived fuel and biogas
+hydrogene,Hydrogène,hydrogen
+recycl|economie circulaire|\borplast|\bormat\b|dechets|reemploi|ecoconception|tri a la source|matieres? premieres? secondaires,Économie circulaire et déchets,
+vehicule|mobilite|\bvelo|logistique|navire|carburant|transport,Mobilité,
+efficacite energetique|performance energetique|audit energetique|diagnostic|\bpacte\b|accompagnement,Efficacité et accompagnement,
+demonstrateur|briques technologiques|recherche|innovation,Innovation et R&D,

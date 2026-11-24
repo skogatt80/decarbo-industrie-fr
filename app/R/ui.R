@@ -1,0 +1,62 @@
+# Page layout: territory and reference above every tab, one module per tab.
+
+app_ui <- function(data) {
+  bslib::page_navbar(
+    title = "Décarbonation de l'industrie",
+    id = "nav",
+    theme = app_theme(),
+    navbar_options = bslib::navbar_options(bg = STEEL, theme = "dark"),
+    fillable = FALSE,
+    header = htmltools::tagList(
+      htmltools::tags$head(htmltools::tags$link(rel = "stylesheet", href = "styles.css"),
+                           htmltools::tags$script(src = "app.js")),
+      mod_territory_ui("territory", data)
+    ),
+    bslib::nav_panel("Synthèse", mod_synthesis_ui("synthesis")),
+    bslib::nav_panel(
+      "Sites",
+      bslib::navset_underline(
+        bslib::nav_panel("Carte et liste", mod_maps_ui("maps", data)),
+        bslib::nav_panel("Filières", mod_filieres_ui("filieres")),
+        bslib::nav_panel("Cartes à exporter", mod_static_maps_ui("maps"))
+      )
+    ),
+    bslib::nav_panel("Trajectoires", mod_trajectories_ui("trajectories")),
+    bslib::nav_panel("Réglementation", mod_regulatory_ui("regulatory", data)),
+    bslib::nav_panel("Aides et projets", mod_aids_ui("aids", data)),
+    bslib::nav_spacer(),
+    bslib::nav_panel("Sources", mod_sources_ui("sources", data)),
+    bslib::nav_item(private_badge(data))
+  )
+}
+
+private_badge <- function(data) {
+  if (is.null(data$private)) return(NULL)
+  htmltools::span(class = "badge-internal",
+                  title = "Calque privé chargé depuis prive/ : ne pas diffuser",
+                  "Données internes")
+}
+
+app_server <- function(data) {
+  function(input, output, session) {
+    ctx <- mod_territory_server("territory", data)
+    # Site sheet: opened from the popups and tables (input SHEET_INPUT) or from
+    # a direct link ?site=<id>[&project=<id>].
+    sheet <- mod_sheet_server("sheet", data)
+    observeEvent(input[[SHEET_INPUT]], {
+      e <- input[[SHEET_INPUT]]
+      sheet$show(e$site, e$project, e$tab)
+    })
+    observeEvent(session$clientData$url_search, {
+      q <- parseQueryString(session$clientData$url_search)
+      if (!is.null(q$site)) sheet$show(q$site, q$project, if (is.null(q$project)) "site")
+    }, once = TRUE)
+    mod_synthesis_server("synthesis", data, ctx)
+    mod_maps_server("maps", data, ctx)
+    mod_filieres_server("filieres", data, ctx)
+    mod_trajectories_server("trajectories", data, ctx)
+    mod_regulatory_server("regulatory", data, ctx)
+    mod_aids_server("aids", data, ctx)
+    mod_sources_server("sources", data, ctx)
+  }
+}

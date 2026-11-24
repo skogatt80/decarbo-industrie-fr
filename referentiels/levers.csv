@@ -1,0 +1,13 @@
+pattern,lever,note
+\bcapture\b|\bcaptage\b|\bccs\b|\bccus\b|\bcsc\b|carbone? capture|stockage (geologique )?du co2,Captage du CO2,carbon capture (and storage or use)
+hydrogene|electrolys,Hydrogène,
+\bn2o\b|protoxyde d.azote|emissions de procede,Réduction des émissions de procédé,"N2O abatement, process emissions"
+"fours?\b.{0,30}\belectriques?\b|four a arc|electrifi|chaudieres? (vapeur )?electriques?|\binduction\b|pompes? a chaleur|\bpac\b|recompression|\brmv\b|\bcmv\b|compression mecanique|raccordement (au reseau|electrique)|reseau electrique|\d+ ?kv\b|\belectriques?\b",Électrification,"electric furnaces and boilers, heat pumps, mechanical vapour recompression, grid connection"
+chaleur fatale|recuperation de chaleur|vapeur fatale|recuperation d.energie,Chaleur fatale,
+biomasse|chaufferie bois|bois energie|\bbciat\b|\bbcib\b,Biomasse,
+\bcsr\b|combustibles? solides? de recuperation|biogaz|methanis|biomethane|substitution des combustibles|combustibles? (alternatifs|de substitution),Combustibles de substitution,"refuse-derived fuel, biogas, alternative fuels"
+geotherm|aerotherm|thalassotherm|solaire thermique,Géothermie et solaire thermique,
+argiles? calcinees?|ciment (bas carbone|decarbone)|\bclinker|\bcalcin\b|fonte ductile|fours? (verriers? )?hybrides?|oxy.?fuel|oxycombustion|changement de (procede|technologie)|nouveaux? procedes?|technologies? innovantes?|reduction directe|coulee continue,Changement de procédé ou de matière,
+efficacite energetique|performance energetique|plus efficient|plus performante?s?|optimisation energetique|reduction (de la |des )?consommations?|consommations? d.energie|economies? d.energie|\bindusee\b|evapo|concentrat|rechauffage|prechauffage|remplacement (du|d.un|des) fours?|reconstruction d.un four|modernisation|\bbruleurs?\b|isolation|turbine (a )?vapeur|sechoir,Efficacité énergétique,
+recycl|reemploi|reincorporation,Économie circulaire,
+reseaux? de chaleur,Réseau de chaleur,

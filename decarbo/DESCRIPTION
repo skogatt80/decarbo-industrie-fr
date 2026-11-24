@@ -1,0 +1,32 @@
+Package: decarbo
+Title: Industrial Decarbonisation Indicators, Maps and Charts for France
+Version: 0.1.0
+Authors@R: person("Mathys", role = c("aut", "cre"))
+Description: Reads the public tables built by the Python ingestion
+    (data/curated/*.parquet) and computes decarbonisation indicators, maps
+    and charts for any French territory (France, region, department or
+    industrial zone), with an optional private overlay made of internal
+    Excel files that are never versioned.
+License: file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.3)
+Imports:
+    arrow,
+    ggiraph,
+    ggplot2,
+    htmltools,
+    leaflet,
+    readxl,
+    sf,
+    stats,
+    tools,
+    utils
+Suggests:
+    ggrepel,
+    testthat (>= 3.0.0),
+    withr,
+    writexl
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.0.0

@@ -1,0 +1,64 @@
+code,level,description,criterion
+0510,nace4,Mining of hard coal,Art. 10b(1)
+0610,nace4,Extraction of crude petroleum,Art. 10b(1)
+0710,nace4,Mining of iron ores,Art. 10b(1)
+0729,nace4,Mining of other non-ferrous metal ores,Art. 10b(1)
+0891,nace4,Mining of chemical and fertiliser minerals,Art. 10b(1)
+0899,nace4,Other mining and quarrying n.e.c.,Art. 10b(1)
+1041,nace4,Manufacture of oils and fats,Art. 10b(1)
+1062,nace4,Manufacture of starches and starch products,Art. 10b(1)
+1081,nace4,Manufacture of sugar,Art. 10b(1)
+1106,nace4,Manufacture of malt,Art. 10b(1)
+1310,nace4,Preparation and spinning of textile fibres,Art. 10b(1)
+1395,nace4,"Manufacture of non-wovens and articles made from non-wovens, except apparel",Art. 10b(1)
+1411,nace4,Manufacture of leather clothes,Art. 10b(1)
+1621,nace4,Manufacture of veneer sheets and wood-based panels,Art. 10b(1)
+1711,nace4,Manufacture of pulp,Art. 10b(1)
+1712,nace4,Manufacture of paper and paperboard,Art. 10b(1)
+1910,nace4,Manufacture of coke oven products,Art. 10b(1)
+1920,nace4,Manufacture of refined petroleum products,Art. 10b(1)
+2011,nace4,Manufacture of industrial gases,Art. 10b(1)
+2012,nace4,Manufacture of dyes and pigments,Art. 10b(1)
+2013,nace4,Manufacture of other inorganic basic chemicals,Art. 10b(1)
+2014,nace4,Manufacture of other organic basic chemicals,Art. 10b(1)
+2015,nace4,Manufacture of fertilisers and nitrogen compounds,Art. 10b(1)
+2016,nace4,Manufacture of plastics in primary forms,Art. 10b(1)
+2017,nace4,Manufacture of synthetic rubber in primary forms,Art. 10b(1)
+2060,nace4,Manufacture of man-made fibres,Art. 10b(1)
+2311,nace4,Manufacture of flat glass,Art. 10b(1)
+2313,nace4,Manufacture of hollow glass,Art. 10b(1)
+2314,nace4,Manufacture of glass fibres,Art. 10b(1)
+2319,nace4,"Manufacture and processing of other glass, including technical glassware",Art. 10b(1)
+2320,nace4,Manufacture of refractory products,Art. 10b(1)
+2331,nace4,Manufacture of ceramic tiles and flags,Art. 10b(1)
+2351,nace4,Manufacture of cement,Art. 10b(1)
+2352,nace4,Manufacture of lime and plaster,Art. 10b(1)
+2399,nace4,Manufacture of other non-metallic mineral products n.e.c.,Art. 10b(1)
+2410,nace4,Manufacture of basic iron and steel and of ferro-alloys,Art. 10b(1)
+2420,nace4,"Manufacture of tubes, pipes, hollow profiles and related fittings, of steel",Art. 10b(1)
+2431,nace4,Cold drawing of bars,Art. 10b(1)
+2442,nace4,Aluminium production,Art. 10b(1)
+2443,nace4,"Lead, zinc and tin production",Art. 10b(1)
+2444,nace4,Copper production,Art. 10b(1)
+2445,nace4,Other non-ferrous metal production,Art. 10b(1)
+2446,nace4,Processing of nuclear fuel,Art. 10b(1)
+2451,nace4,Casting of iron,Art. 10b(1)
+0893,nace4,Extraction of salt,Art. 10b(2)
+1330,nace4,Finishing of textiles,Art. 10b(2)
+2110,nace4,Manufacture of basic pharmaceutical products,Art. 10b(2)
+2341,nace4,Manufacture of ceramic household and ornamental articles,Art. 10b(2)
+2342,nace4,Manufacture of ceramic sanitary fixtures,Art. 10b(2)
+2332,nace4,"Manufacture of bricks, tiles and construction products, in baked clay",Art. 10b(3) first subparagraph
+081221,prodcom,Kaolin and other kaolinic clays,Art. 10b(3) fifth subparagraph
+10311130,prodcom,"Frozen potatoes, prepared or preserved (including potatoes cooked or partly cooked in oil and then frozen; excluding by vinegar or acetic acid)",Art. 10b(3) fifth subparagraph
+10311300,prodcom,"Dried potatoes in the form of flour, meal, flakes, granules and pellets",Art. 10b(3) fifth subparagraph
+10391725,prodcom,Concentrated tomato puree and paste,Art. 10b(3) fifth subparagraph
+105121,prodcom,Skimmed milk powder,Art. 10b(3) fifth subparagraph
+105122,prodcom,Whole milk powder,Art. 10b(3) fifth subparagraph
+105153,prodcom,Casein,Art. 10b(3) fifth subparagraph
+105154,prodcom,Lactose and lactose syrup,Art. 10b(3) fifth subparagraph
+10515530,prodcom,"Whey and modified whey in powder, granules or other solid forms, whether or not concentrated or containing added sweetening matter",Art. 10b(3) fifth subparagraph
+10891334,prodcom,Bakers' yeast,Art. 10b(3) fifth subparagraph
+20302150,prodcom,"Vitrifiable enamels and glazes, engobes (slips) and similar preparations for ceramics, enamelling or glass",Art. 10b(3) fifth subparagraph
+20302170,prodcom,Liquid lustres and similar preparations; glass frit and other glass in powder; granules or flakes,Art. 10b(3) fifth subparagraph
+25501134,prodcom,"Open die forged ferrous parts for transmission shafts, camshafts, crankshafts and cranks etc.",Art. 10b(3) fifth subparagraph

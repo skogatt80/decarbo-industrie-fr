@@ -1,0 +1,12 @@
+trajectory,label,base_year,year,pct,provisional,source
+snbc2,SNBC 2 — industrie (en vigueur),2015,2015,100,false,"SNBC révisée 2020 (en vigueur), MTE, https://www.ecologie.gouv.fr/strategie-nationale-bas-carbone-snbc"
+snbc2,SNBC 2 — industrie (en vigueur),2015,2030,65,false,"SNBC révisée 2020 (en vigueur), MTE, https://www.ecologie.gouv.fr/strategie-nationale-bas-carbone-snbc"
+snbc2,SNBC 2 — industrie (en vigueur),2015,2050,19,false,"SNBC révisée 2020 (en vigueur), MTE, https://www.ecologie.gouv.fr/strategie-nationale-bas-carbone-snbc"
+snbc3,SNBC 3 — industrie (provisoire),1990,1990,100,true,"Projet de 3e SNBC (industrie), MTE, décembre 2025 / consultation 2026, https://www.ecologie.gouv.fr/strategie-nationale-bas-carbone-snbc"
+snbc3,SNBC 3 — industrie (provisoire),1990,2030,32,true,"Projet de 3e SNBC (industrie), MTE, décembre 2025 / consultation 2026, https://www.ecologie.gouv.fr/strategie-nationale-bas-carbone-snbc"
+snbc3,SNBC 3 — industrie (provisoire),1990,2050,3,true,"Projet de 3e SNBC (industrie), MTE, décembre 2025 / consultation 2026, https://www.ecologie.gouv.fr/strategie-nationale-bas-carbone-snbc"
+plan50,Plan national 50 sites,2019,2019,100,false,"Plan de décarbonation des 50 sites industriels les plus émetteurs, Gouvernement, 2023-2024"
+plan50,Plan national 50 sites,2019,2024,70,false,"Plan de décarbonation des 50 sites industriels les plus émetteurs, Gouvernement, 2023-2024"
+plan50,Plan national 50 sites,2019,2030,55,false,"Plan de décarbonation des 50 sites industriels les plus émetteurs, Gouvernement, 2023-2024"
+ets,Fit for 55 — EU ETS,2005,2005,100,false,"Règlement (UE) 2023/959 (révision SEQE-UE, « Fit for 55 »), 2023, https://eur-lex.europa.eu/eli/reg/2023/959"
+ets,Fit for 55 — EU ETS,2005,2030,38,false,"Règlement (UE) 2023/959 (révision SEQE-UE, « Fit for 55 »), 2023, https://eur-lex.europa.eu/eli/reg/2023/959"

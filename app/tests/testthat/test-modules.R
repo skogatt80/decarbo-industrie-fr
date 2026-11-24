@@ -1,0 +1,191 @@
+# Server logic of each tab, on synthetic data (shiny::testServer, no browser).
+
+test_that("territory selector", {
+  d <- fixture_data()
+  expect_setequal(names(territory_choices(d, "region")),
+                  c("Hauts-de-France", "Île-de-France", "Provence-Alpes-Côte d'Azur"))
+  expect_equal(unname(territory_choices(d, "department")), c("13", "59", "62", "75"))
+  testServer(mod_territory_server, args = list(data = d), {
+    ctx <- session$returned
+    session$setInputs(level = "france", snbc = "snbc2")
+    expect_equal(nrow(ctx$sites()), 6)
+    session$setInputs(level = "region", code = "32")
+    expect_equal(ctx$terr()$name, "Hauts-de-France")
+    expect_equal(ctx$sites()$site_id, c("a", "b", "d", "e"))
+    session$setInputs(level = "department")  # code of the previous level: waits
+    expect_error(ctx$terr(), class = "shiny.silent.error")
+    session$setInputs(code = "62")
+    expect_equal(ctx$sites()$site_id, c("b", "e"))
+    session$setInputs(level = "zone", code = "dunkerque")
+    expect_equal(ctx$sites()$site_id, c("a", "d"))
+    title <- html_of(output$title)
+    expect_match(title, "Dunkerque")
+    expect_match(title, "2 sites, dont 1 actif<")
+    # moving to another level: the code is selected once the new choices are sent
+    ctx$go_to("region", "11")
+    expect_equal(pending(), "11")
+    session$setInputs(level = "region")
+    expect_null(pending())
+  })
+})
+
+test_that("synthesis tab", {
+  d <- fixture_data()
+  testServer(mod_synthesis_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    # active sites of the region in 2025: 60 + 40 + 30 t
+    expect_match(gsub("\\s+", " ", html_of(output$headline)),
+                 "hero-figure\"> 130 <span class=\"hero-unit\">t CO<sub>2</sub>e", fixed = TRUE)
+    k <- html_of(output$kpis)
+    expect_match(k, "1,0 M€")
+    expect_false(grepl("Projets", k))
+    expect_no_error(output$map)
+    session$setInputs(map_marker_click = list(id = "e", lat = 50.71, lng = 2.12))
+    expect_no_error(output$map)
+    expect_no_error(output$trajectory)
+    expect_match(html_of(output$trajectory_foot), "Sources : EU ETS")
+    # a click on an industrial zone of the territory makes it the territory
+    expect_match(html_of(output$zones), "Dunkerque")
+    session$setInputs(zone = "dunkerque")
+    expect_equal(ctx$moves$calls, list(c("zone", "dunkerque")))
+  })
+  zone <- ctx_for(d, "zone", "dunkerque")
+  testServer(mod_synthesis_server, args = list(data = d, ctx = zone), {
+    expect_equal(html_of(output$zones), "")
+  })
+})
+
+test_that("maps tab: filters and static maps", {
+  d <- fixture_data()
+  testServer(mod_maps_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    session$setInputs(color_by = "filiere", labels = "top10", perimeters = PERIMETERS,
+                      filieres = NULL, active_only = TRUE, spec = "tous_sites")
+    expect_equal(filtered()$site_id, c("a", "b", "e"))
+    expect_no_error(output$map)
+    for (by in unlist(COLOR_BY)) {
+      session$setInputs(color_by = by)
+      expect_no_error(output$map)
+    }
+    session$setInputs(map_marker_click = list(id = "e", lat = 50.71, lng = 2.12),
+                      search = "a")
+    expect_no_error(output$map)
+    expect_no_error(output$table)
+    session$setInputs(perimeters = "TOP 50 national", filieres = "Ciment")
+    expect_equal(filtered()$site_id, "e")
+    expect_s3_class(static_map(), "ggplot")
+    session$setInputs(spec = "zone_taille_fixe")
+    expect_equal(zones()$zone_id, "dunkerque")
+    expect_match(static_map()$labels$title, "Dunkerque")
+  })
+})
+
+test_that("trajectories tab", {
+  d <- fixture_data()
+  testServer(mod_trajectories_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    session$setInputs(perimeter = "TOP 50 national")
+    k <- html_of(output$kpis)
+    expect_match(k, "1 / 2")  # Dunkerque ahead, Lumbres behind
+    expect_equal(progress()$status, c("en avance", "en retard"))
+    expect_no_error(output$trajectory)
+    expect_no_error(output$contracts)
+    expect_no_error(output$contracts_table)
+    expect_no_error(output$top)
+  })
+})
+
+test_that("filières tab", {
+  d <- fixture_data()
+  f <- filiere_summary(d$sites)
+  expect_equal(f$filiere[1], "Raffinage")
+  expect_equal(sum(f$emissions_t), 295)
+  expect_equal(f$share_pct[1], 100 * 150 / 295)
+  testServer(mod_filieres_server, args = list(data = d, ctx = ctx_for(d)), {
+    expect_no_error(output$chart)
+    expect_no_error(output$table)
+  })
+})
+
+test_that("regulatory tab", {
+  d <- fixture_data()
+  testServer(mod_regulatory_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    session$setInputs(price = 100, leakage_by = "filiere")
+    expect_equal(exposure()$shortfall_t, c(10, -10, -10))
+    k <- html_of(output$kpis)
+    expect_match(k, "Déficit de quotas gratuits")
+    expect_match(k, "1 sites ETS en déficit, 2025")
+    expect_no_error(output$leakage)
+    expect_no_error(output$exposure)
+  })
+})
+
+test_that("aids tab", {
+  d <- fixture_data()
+  testServer(mod_aids_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    expect_equal(aids()$aid_id, "x")
+    expect_equal(company_level(), 1L)
+    k <- html_of(output$kpis)
+    expect_match(k, "1 aides ; 1 autres restent au niveau de l'entreprise")
+    expect_match(k, "153,4 M€")
+    expect_no_error(output$by_lever)
+    expect_no_error(output$by_family)
+    expect_no_error(output$aids_table)
+    expect_no_error(output$if_table)
+  })
+})
+
+test_that("sources tab", {
+  d <- fixture_data()
+  testServer(mod_sources_server, args = list(data = d, ctx = ctx_for(d)), {
+    k <- html_of(output$kpis)
+    expect_match(k, "2 / 2")
+    expect_match(k, "80 %")  # 4 of the 5 active sites reported in 2015
+    expect_match(k, "émissions en 2015")
+    expect_no_error(output$journal)
+    expect_no_error(output$coverage)
+    expect_no_error(output$methods)
+    expect_no_error(output$sources)
+  })
+})
+
+test_that("site sheet: project, company and site, other projects", {
+  d <- fixture_data()
+  expect_equal(as.character(d$sites$project_stage),
+               c("Aide publique", "Aucun projet", "Aide publique", "Aucun projet",
+                 "Aide publique", "Aucun projet"))
+  testServer(mod_sheet_server, args = list(data = d), {
+    sheet <- session$returned
+    expect_false(sheet$show("nope"))
+    expect_true(sheet$show("e", NULL, NULL))
+    expect_equal(current(), list(site = "e", project = "if-K6"))
+    project <- html_of(output$project)
+    expect_match(project, "Ciment bas carbone")
+    expect_match(project, "153,4 M€")
+    expect_match(project, "8,00 Mt")
+    facts <- html_of(output$site_facts)
+    expect_match(facts, "CIMENT SA")
+    expect_match(facts, "444 444 444 00044", fixed = TRUE)
+    expect_match(facts, "contrat (PDF)", fixed = TRUE)
+    expect_no_error(output$map)
+    expect_no_error(output$chart)
+    expect_match(html_of(output$others), "Aucun projet recensé")
+    # a site without project opens on the company and site
+    expect_true(sheet$show("b"))
+    session$flushReact()
+    expect_match(html_of(output$project), "Aucun projet recensé pour ce site.", fixed = TRUE)
+  })
+})
+
+test_that("site sheet with the private overlay: internal fields, never personal ones", {
+  d <- fixture_data(private = TRUE)
+  testServer(mod_sheet_server, args = list(data = d), {
+    sheet <- session$returned
+    expect_true(sheet$show("a", "int-p1", "project"))
+    project <- html_of(output$project)
+    expect_match(project, "Certain")
+    expect_match(project, "1,0 M€")  # CAPEX
+    expect_match(project, "20 tCO2e/an", fixed = TRUE)
+    expect_match(html_of(output$others), "Électrification du four")
+    session$setInputs(project = "ademe-x")
+    expect_equal(current()$project, "ademe-x")
+    expect_match(html_of(output$project), "Électrification")
+  })
+})

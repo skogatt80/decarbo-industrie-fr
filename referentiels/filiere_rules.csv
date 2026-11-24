@@ -1,0 +1,85 @@
+scheme,code,filiere,note
+ets_activity,8,Autres matériaux,ceramics (phase 1-2 code)
+ets_activity,21,Raffinage,refining of mineral oil
+ets_activity,22,Acier et fonte,coke
+ets_activity,23,Acier et fonte,metal ore roasting or sintering
+ets_activity,24,Acier et fonte,pig iron or steel
+ets_activity,25,Acier et fonte,production or processing of ferrous metals
+ets_activity,26,Aluminium,primary aluminium
+ets_activity,27,Aluminium,secondary aluminium
+ets_activity,28,Métaux non ferreux,production or processing of non-ferrous metals
+ets_activity,29,Ciment,cement clinker
+ets_activity,30,Chaux,"lime, calcination of dolomite or magnesite"
+ets_activity,31,Verre,glass
+ets_activity,32,Autres matériaux,ceramics
+ets_activity,33,Autres matériaux,mineral wool
+ets_activity,34,Plâtre,gypsum or plasterboard
+ets_activity,35,Papier-carton,pulp
+ets_activity,36,Papier-carton,paper or cardboard
+ets_activity,37,Chimie,carbon black
+ets_activity,38,Chimie,nitric acid
+ets_activity,39,Chimie,adipic acid
+ets_activity,40,Chimie,glyoxal and glyoxylic acid
+ets_activity,41,Chimie,ammonia
+ets_activity,42,Chimie,bulk chemicals
+ets_activity,43,Chimie,hydrogen and synthesis gas
+ets_activity,44,Chimie,soda ash and sodium bicarbonate
+ets_activity,45,Autre,capture of greenhouse gases
+ets_activity,46,Autre,transport of greenhouse gases
+ets_activity,47,Autre,geological storage of greenhouse gases
+nace,10,Agroalimentaire,food products
+nace,11,Agroalimentaire,beverages
+nace,12,Agroalimentaire,tobacco
+nace,1621,Autres matériaux,veneer sheets and wood-based panels
+nace,17,Papier-carton,paper and paper products
+nace,1910,Acier et fonte,coke oven products (steelworks)
+nace,1920,Raffinage,refined petroleum products
+nace,20,Chimie,chemicals
+nace,21,Chimie,pharmaceuticals
+nace,231,Verre,glass and glass products
+nace,232,Autres matériaux,refractory products
+nace,233,Autres matériaux,clay building materials
+nace,234,Autres matériaux,other porcelain and ceramic products
+nace,2351,Ciment,cement
+nace,2352,Chaux,lime and plaster
+nace,236,Autres matériaux,"articles of concrete, cement and plaster"
+nace,2362,Plâtre,plaster products for construction
+nace,237,Autres matériaux,"cutting, shaping and finishing of stone"
+nace,239,Autres matériaux,abrasive products and other non-metallic mineral products
+nace,241,Acier et fonte,basic iron and steel and ferro-alloys
+nace,242,Acier et fonte,steel tubes and pipes
+nace,243,Acier et fonte,other products of first processing of steel
+nace,2441,Métaux non ferreux,precious metals
+nace,2442,Aluminium,aluminium
+nace,2443,Métaux non ferreux,"lead, zinc and tin"
+nace,2444,Métaux non ferreux,copper
+nace,2445,Métaux non ferreux,other non-ferrous metals
+nace,2446,Métaux non ferreux,processing of nuclear fuel
+nace,2451,Acier et fonte,casting of iron
+nace,2452,Acier et fonte,casting of steel
+nace,2453,Aluminium,casting of light metals
+nace,2454,Métaux non ferreux,casting of other non-ferrous metals
+nace,2550,Acier et fonte,"forging, pressing, stamping of metal"
+nace,35,Énergie,"electricity, gas, steam and air conditioning supply"
+nace,37,Déchets,sewerage
+nace,38,Déchets,"waste collection, treatment and disposal"
+nace,39,Déchets,remediation
+nace,4950,Énergie,transport via pipeline
+eprtr,1.a.,Raffinage,mineral oil and gas refineries
+eprtr,1.b.,Énergie,installations for gasification and liquefaction
+eprtr,1.d.,Acier et fonte,coke ovens
+eprtr,2.a.,Acier et fonte,metal ore roasting or sintering
+eprtr,2.b.,Acier et fonte,pig iron or steel
+eprtr,2.c.,Acier et fonte,processing of ferrous metals
+eprtr,2.d.,Acier et fonte,ferrous metal foundries
+eprtr,2.e.,Métaux non ferreux,production or smelting of non-ferrous metals
+eprtr,3.c.i.,Ciment,cement clinker in rotary kilns
+eprtr,3.c.ii.,Chaux,lime in rotary kilns
+eprtr,3.e.,Verre,glass
+eprtr,3.f.,Autres matériaux,melting mineral substances (mineral fibres)
+eprtr,3.g.,Autres matériaux,ceramic products
+eprtr,4.,Chimie,chemical industry
+eprtr,5.,Déchets,waste and waste water management
+eprtr,6.a.,Papier-carton,pulp
+eprtr,6.b.,Papier-carton,paper and board
+eprtr,8.,Agroalimentaire,animal and vegetable products from the food and beverage sector

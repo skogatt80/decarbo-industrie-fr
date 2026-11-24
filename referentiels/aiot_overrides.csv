@@ -1,0 +1,15 @@
+installation_id,aiot,reason
+204205,0005800607,LAT Nitrogen Grand-Quevilly nitric acid 7: same company and site as AIOT 0005800607 (ammonia)
+204209,0005800607,LAT Nitrogen Grand-Quevilly nitric acid 8: same company and site as AIOT 0005800607
+204211,0006501167,"LAT Nitrogen Grandpuits ammonia: LAT Nitrogen France AIOT 0006501167 (IREP, Mormant)"
+204210,0006501167,LAT Nitrogen Grandpuits nitric acid: LAT Nitrogen France AIOT 0006501167
+263,0005800357,"Usine de Gonfreville (UGO): TotalEnergies Petrochemicals France, IREP AIOT 0005800357; 2025 emissions identical (900 kt)"
+206306,0005800357,Unité Styrène de UGO (closed 2020): same platform as installation 263
+310,0005906226,SLV Société de Cogénération de Tavaux: Solvay Tavaux platform
+205751,0005906226,SLV-Ta-Specialty Polymers 2: Solvay Tavaux
+205750,0005906226,SLV-Ta-Specialty Polymers 1 (closed): Solvay Tavaux
+205745,0005906226,SLV-Ta-SOLEXIS (closed): Solvay Tavaux
+205749,0005906226,SLV-Ta-SFF (closed): Solvay Tavaux
+205748,0005902685,"INV-Ta-EDS1: Inovyn France Tavaux, IREP AIOT 0005902685; 2025 emissions identical (53 kt)"
+205746,0005902685,INV-Ta-PVC (closed): Inovyn France Tavaux
+205752,0005902685,INV-Ta-POC (closed): Inovyn France Tavaux
