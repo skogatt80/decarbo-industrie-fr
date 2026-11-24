@@ -140,7 +140,7 @@ project_detail <- function(p) {
 }
 
 # Cards of the company and site.
-site_facts <- function(s) {
+site_facts <- function(s, gpid = NULL) {
   known <- function(x) x[!is_blank(x)]
   activity <- paste(known(c(s$naf %||% NA, s$ets_activity %||% NA)), collapse = " · ")
   rank <- s$regional_rank %||% NA
@@ -162,6 +162,11 @@ site_facts <- function(s) {
                                       "contrat (PDF)"))
     }
   }
+  laureate <- gpid_for_contract(gpid, s$contract %||% NA)
+  gpid_aid <- if (!is.null(laureate)) {
+    paste0(laureate$laureate, " : ", laureate$aid_meur, " M€",
+           if (!is_blank(laureate$note)) paste0(" (", laureate$note, ")"))
+  }
   headcount <- if (!is.na(s$headcount %||% NA)) num_label(s$headcount, "salariés") else
     unname(EMPLOYEE_BANDS[as.character(s$employee_band %||% NA)])
   fact_grid(
@@ -182,6 +187,7 @@ site_facts <- function(s) {
          ifelse(is.na(s$ges), NA, paste0(format_tonnes(s$ges), " CO2e (", s$ges_year, ")")),
          "cloud-fill", "emissions", num = TRUE),
     fact("Contrat TOP 50", contract, "file-earmark-text-fill", "regulatory"),
+    fact("Lauréat AO GPID 2025", gpid_aid, "award-fill", "money"),
     fact("Aides ADEME rattachées",
          if (!is.na(s$aid_eur %||% NA)) {
            sprintf("%s (%s)", format_eur(s$aid_eur), plural(s$n_aids %||% 0, "aide"))
@@ -295,7 +301,7 @@ mod_sheet_server <- function(id, data) {
       project_buttons(p[!p$project_id %in% current()$project, , drop = FALSE],
                       current()$project, session$ns("project"))
     })
-    output$site_facts <- renderUI(site_facts(site()))
+    output$site_facts <- renderUI(site_facts(site(), data$gpid))
     output$map <- leaflet::renderLeaflet(sheet_map(site()))
     render_chart(output, "chart", function() {
       s <- site()

@@ -106,6 +106,11 @@ test_that("trajectories tab", {
     expect_no_error(output$contracts)
     expect_no_error(output$contracts_table)
     expect_no_error(output$top)
+    # both contracts of the territory, the one without transcribed objectives included
+    expect_equal(nrow(overview()), 2)
+    expect_match(html_of(output$ambition_block), "ambition")
+    for (id in c("ambition", "curves", "levers")) expect_no_error(output[[id]])
+    expect_gt(curves_height(), 1)
   })
 })
 

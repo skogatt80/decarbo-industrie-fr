@@ -25,6 +25,7 @@ app_data <- function(dir = curated_dir(), private = private_allowed(),
   list(
     sites = sites, tables = tables, projects = projects, trajectories = trajectories,
     regions = region_names(), departments = department_names(), zones = industrial_zones(),
+    gpid = gpid_laureates(),
     private = overlay
   )
 }

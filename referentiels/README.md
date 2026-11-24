@@ -14,6 +14,7 @@ Tables de référence versionnées et sourcées ligne par ligne. Elles font part
 | `levers.csv` | Leviers de décarbonation cités dans l'objet d'une aide (tous retenus, le premier du fichier = principal) | Mots-clés relevés sur les objets réels |
 | `innovation_fund_fr.csv` | 39 projets Innovation Fund en France, rattachés à un site quand la fiche nomme l'usine | Fiche pays CINEA (septembre 2026) |
 | `top50_objectives.csv` | Objectifs 2030 et 2050 des 32 contrats TOP 50 | Page 2 des contrats PDF (scans) |
+| `gpid_2025.csv` | 7 lauréats de l'appel d'offres « Grands projets industriels de décarbonation » (première édition), montant d'aide, contrats TOP 50 de l'entreprise | Annonce DGE du 12/02/2026 (entreprises nommées, sites non précisés) |
 | `industrial_zones.csv` | Zones industrielles (communes INSEE), lauréats ZIBaC confirmés (`zibac`, `zibac_source`), cible propre (`trajectory`) | Annonces France 2030 / ministère de l'Industrie, port de Bordeaux |
 | `trajectories.csv` | Cibles en % de l'année de base : SNBC 2 et 3, plan TOP 50, Fit for 55, ZIBaC Dunkerque | Colonne `source`, ligne par ligne |
 | `nace_fuite_carbone.csv` | Secteurs exposés aux fuites de carbone (NACE 4 chiffres, produits Prodcom) | Annexe de la Décision déléguée (UE) 2019/708, générée depuis le texte officiel |

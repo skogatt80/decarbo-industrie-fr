@@ -152,6 +152,15 @@ EU Registry (PERMIT_IDENTIFIER, 8 chiffres) ──zfill(10)──► code AIOT �
   scans : périmètre d'émissions, année de base (seulement 9 contrats la donnent : 2015), objectifs 2030 et 2050
   en scénario central et ambitieux, leviers cités. Un objectif vaut pour tout le périmètre du contrat
   (parfois plusieurs sites) : il est recopié sur chaque site, jamais réparti.
+- Lecture dans l'appli (onglet Trajectoires) : la baisse observée est calculée depuis 2019, référence du
+  plan national (le Gouvernement annonce −30 % depuis 2019 pour les 50 sites), sur tous les sites du
+  contrat ; l'avancement face au chemin vers 2030 seulement pour les 9 contrats qui donnent leur base.
+- AO « Grands projets industriels de décarbonation » 2025 : `referentiels/gpid_2025.csv`, 7 lauréats
+  (1 626 M€), annonce DGE du 12/02/2026
+  (https://www.entreprises.gouv.fr/la-dge/actualites/sept-projets-laureats-de-lappel-doffres-grands-projets-industriels-de).
+  L'annonce nomme des entreprises, pas des sites : 5 ont un contrat TOP 50 (Aluminium Dunkerque, Vicat,
+  Heidelberg Materials, Ineos Naptachimie, Holcim) et sont rattachées au contrat ; pour Vicat (trois
+  contrats), Heidelberg et Holcim (multi-sites), le site aidé n'est pas connu.
 
 ## 9. EU Innovation Fund ✅ (transcription)
 

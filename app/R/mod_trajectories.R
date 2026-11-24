@@ -1,6 +1,8 @@
-# Trajectoires: gaps to the targets by perimeter, TOP 50 contracts, largest
-# emitters; with the private overlay, the gap left once the roadmap projects
-# are counted.
+# Trajectoires: gaps to the targets by perimeter, TOP 50 contracts (targets
+# against observed emissions, one curve per contract, progress, levers, GPID
+# 2025 aid), largest emitters; with the private overlay, the gap left once the
+# roadmap projects are counted. A contract is shown when one of its sites is in
+# the territory, and always computed on all its sites.
 
 mod_trajectories_ui <- function(id) {
   ns <- NS(id)
@@ -17,7 +19,12 @@ mod_trajectories_ui <- function(id) {
       ),
       bslib::nav_panel(
         "Contrats TOP 50",
-        chart_block(ns("contracts"), "480px"),
+        bslib::navset_underline(
+          bslib::nav_panel("Objectifs et baisse observée", uiOutput(ns("ambition_block"))),
+          bslib::nav_panel("Courbe par contrat", uiOutput(ns("curves_block"))),
+          bslib::nav_panel("Avancement (base connue)", chart_block(ns("contracts"), "480px")),
+          bslib::nav_panel("Leviers", chart_block(ns("levers"), "480px"))
+        ),
         reactable::reactableOutput(ns("contracts_table"))
       ),
       bslib::nav_panel("Plus gros émetteurs", chart_block(ns("top"), "620px"))
@@ -28,7 +35,18 @@ mod_trajectories_ui <- function(id) {
 mod_trajectories_server <- function(id, data, ctx) {
   moduleServer(id, function(input, output, session) {
     is_perim <- function(s, p) s$perimeter %in% p
-    progress <- reactive(contract_progress(ctx$sites()))
+    # every site of the contracts that have a site in the territory
+    contract_sites <- reactive({
+      k <- unique(stats::na.omit(ctx$sites()$contract))
+      data$sites[data$sites$contract %in% k, , drop = FALSE]
+    })
+    progress <- reactive(contract_progress(contract_sites()))
+    overview <- reactive({
+      s <- contract_sites()
+      if (nrow(s) == 0) return(NULL)
+      contract_overview(data$sites, data$tables$top50_objectives, unique(s$contract))
+    })
+    n_contracts <- reactive(if (is.null(overview())) 0L else nrow(overview()))
 
     output$kpis <- renderUI({
       s <- ctx$sites()
@@ -85,23 +103,56 @@ mod_trajectories_server <- function(id, data, ctx) {
       chart_contract_progress(pr)
     }, width = 10.5, height = 4.8)
 
+    # Heights follow the number of contracts (about 96 px per inch of SVG).
+    output$ambition_block <- renderUI({
+      chart_block(session$ns("ambition"), paste0(round(96 * ambition_height()) + 40, "px"))
+    })
+    output$curves_block <- renderUI({
+      chart_block(session$ns("curves"), paste0(round(96 * curves_height()) + 40, "px"))
+    })
+    ambition_height <- reactive(1.9 + 0.27 * max(n_contracts(), 1))
+    curves_height <- reactive(1.2 + 1.55 * ceiling(max(n_contracts(), 1) / 4))
+    render_chart(output, "ambition", function() {
+      chart_contract_ambition(overview()) %||% "Aucun contrat TOP 50 dans ce territoire"
+    }, width = 10.5, height = ambition_height)
+    render_chart(output, "curves", function() {
+      chart_contract_trajectories(data$sites, overview()) %||%
+        "Aucun contrat TOP 50 dans ce territoire"
+    }, width = 10.5, height = curves_height)
+    render_chart(output, "levers", function() {
+      chart_contract_levers(overview()) %||% "Aucun levier cité dans ce territoire"
+    }, width = 10.5, height = 4.8)
+
     output$contracts_table <- reactable::renderReactable({
-      pr <- progress()
-      req(nrow(pr) > 0)
-      d <- pr[, c("objective_scope", "n_sites", "base_year", "change_pct", "expected_pct",
-                  "target_2030_central_pct", "target_2030_ambitious_pct", "status", "contract")]
+      o <- overview()
+      req(!is.null(o))
+      status <- progress()$status[match(o$contract, progress()$contract)]
+      status[status %in% c("année de base non précisée", "pas de série comparable")] <- "—"
+      gpid <- ifelse(is.na(o$gpid_meur), "",
+                     paste0(o$gpid_meur, " M€", ifelse(is.na(o$gpid_note), "",
+                                                       paste0(" (", o$gpid_note, ")"))))
+      d <- data.frame(
+        name = o$name, n_sites = o$n_sites, perimeter = o$emissions_perimeter,
+        base_year = o$base_year, t2030c = o$target_2030_central_pct,
+        t2030a = o$target_2030_ambitious_pct, t2050c = o$target_2050_central_pct,
+        change_2019 = round(o$change_2019_pct, 1), status = status, gpid = gpid,
+        levers = o$levers, contract = o$contract
+      )
       data_table(d, columns = list(
-        objective_scope = reactable::colDef(name = "Périmètre de l'objectif", minWidth = 200),
-        n_sites = reactable::colDef(name = "Sites"),
+        name = reactable::colDef(name = "Contrat", minWidth = 180),
+        n_sites = reactable::colDef(name = "Sites", maxWidth = 70),
+        perimeter = reactable::colDef(name = "Périmètre des émissions"),
         base_year = reactable::colDef(name = "Année de base"),
-        change_pct = number_col("Évolution observée (%)", 1),
-        expected_pct = number_col("Chemin vers 2030 (%)", 1),
-        target_2030_central_pct = number_col("Objectif 2030 central (%)"),
-        target_2030_ambitious_pct = number_col("Objectif 2030 ambitieux (%)"),
-        status = reactable::colDef(name = "Statut"),
-        contract = reactable::colDef(name = "Contrat", cell = function(url) {
-          htmltools::a(href = url, target = "_blank", "PDF")
-        })
+        t2030c = number_col("2030 central (%)", 1), t2030a = number_col("2030 ambitieux (%)", 1),
+        t2050c = number_col("2050 central (%)", 1),
+        change_2019 = number_col("Observé depuis 2019 (%)", 1),
+        status = reactable::colDef(name = "Avancement (base connue)"),
+        gpid = reactable::colDef(name = "Lauréat AO GPID 2025", minWidth = 150),
+        levers = reactable::colDef(name = "Leviers cités", minWidth = 340),
+        contract = reactable::colDef(name = "", sortable = FALSE, maxWidth = 60,
+                                     cell = function(url) {
+                                       htmltools::a(href = url, target = "_blank", "PDF")
+                                     })
       ))
     })
 

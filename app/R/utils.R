@@ -69,6 +69,7 @@ chart_block <- function(id, height = "420px", ..., head = TRUE) {
 # `plot` returns a ggplot (ggiraph geoms), or a message when there is nothing to
 # draw. The SVG is rescaled to the slot width: `width` and `height` (inches)
 # should match its proportions, about 96 px per inch, or the text changes size.
+# `height` may be a function (a reactive) when it depends on the data.
 render_chart <- function(output, id, plot, width = 9, height = 5) {
   g <- reactive(plot())
   output[[paste0(id, "_head")]] <- renderUI({
@@ -89,7 +90,7 @@ render_chart <- function(output, id, plot, width = 9, height = 5) {
   output[[id]] <- ggiraph::renderGirafe({
     g <- g()
     if (!ggplot2::is_ggplot(g)) return(empty_chart(g))
-    interactive_chart(g, height = height, width = width)
+    interactive_chart(g, height = if (is.function(height)) height() else height, width = width)
   })
 }
 
