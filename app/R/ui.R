@@ -20,17 +20,23 @@ app_ui <- function(data) {
         bslib::nav_panel("Galerie de cartes", mod_gallery_ui("gallery", data))
       )
     ),
-    bslib::nav_panel("Filières et secteurs", mod_filieres_ui("filieres", data)),
+    bslib::nav_panel(tab_label("Filières", "Filières et secteurs"), value = "Filières",
+                     mod_filieres_ui("filieres", data)),
     bslib::nav_panel("Trajectoires", mod_trajectories_ui("trajectories")),
-    bslib::nav_panel("Zones industrielles", mod_zones_ui("zones")),
+    bslib::nav_panel(tab_label("Zones", "Zones industrielles et ZIBaC"), value = "Zones",
+                     mod_zones_ui("zones")),
     bslib::nav_panel("Réglementation", mod_regulatory_ui("regulatory", data)),
-    bslib::nav_panel("Aides et projets", mod_aids_ui("aids")),
+    bslib::nav_panel(tab_label("Aides", "Aides ADEME et Innovation Fund"), value = "Aides",
+                     mod_aids_ui("aids")),
     if (has_private_projects(data)) bslib::nav_panel("Projets", mod_projects_ui("projects")),
     bslib::nav_spacer(),
     bslib::nav_panel("Sources", mod_sources_ui("sources", data)),
     bslib::nav_item(private_badge(data))
   )
 }
+
+# Short tab name (the band must hold on one line), full name on hover.
+tab_label <- function(short, full) htmltools::span(title = full, short)
 
 has_private_projects <- function(data) !is.null(data$private$projects)
 

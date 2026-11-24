@@ -43,7 +43,9 @@ app_theme <- function() {
     "body-bg" = PAPER, "body-color" = INK, "border-color" = RULE, "border-radius" = "2px",
     "border-radius-sm" = "2px", "border-radius-lg" = "3px",
     "card-bg" = SURFACE, "card-cap-bg" = "#eceff1", "card-border-color" = RULE,
-    "modal-content-bg" = SURFACE, "modal-header-border-color" = RULE
+    "modal-content-bg" = SURFACE, "modal-header-border-color" = RULE,
+    # below this width the tabs fold into a menu rather than wrap on two lines
+    "navbar-expand-breakpoint" = "xl"
   )
 }
 

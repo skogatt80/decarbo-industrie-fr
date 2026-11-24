@@ -1,8 +1,8 @@
 # Smoke test in a real browser (shinytest2 + Chrome): the app starts on
 # synthetic data and every tab renders without error.
 
-TABS <- c("Synthèse", "Cartographie", "Filières et secteurs", "Trajectoires",
-          "Zones industrielles", "Réglementation", "Aides et projets", "Sources")
+TABS <- c("Synthèse", "Cartographie", "Filières", "Trajectoires", "Zones", "Réglementation",
+          "Aides", "Sources")
 
 test_that("the app starts and every tab renders without error", {
   skip_if_not_installed("shinytest2")

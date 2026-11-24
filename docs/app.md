@@ -21,6 +21,9 @@ L'appli s'ouvre sur http://127.0.0.1:3838. En développement, elle charge le pac
 
 ## Onglets
 
+Noms courts dans le bandeau (nom complet au survol), qui tient sur une ligne à partir de
+1 200 px de large ; en dessous, les onglets se replient dans un menu.
+
 Le territoire (France, région, département ou zone industrielle) et la référence nationale (SNBC 2 en
 vigueur ou SNBC 3 provisoire) se choisissent en haut de page, au-dessus de tous les onglets.
 
@@ -28,11 +31,11 @@ vigueur ou SNBC 3 provisoire) se choisissent en haut de page, au-dessus de tous 
 |---|---|---|
 | Synthèse | émissions et trajectoire du territoire, carte, écart au plan TOP 50, aides, sites par périmètre, zones industrielles du territoire (un clic en fait le territoire) | nombre de projets, abattement pondéré |
 | Cartographie | carte interactive filtrable (périmètre, filière, sites actifs), couleur au choix (périmètre, filière, statut, fuites de carbone, aide ADEME, projet le plus avancé, classe d'émissions, gros émetteurs), étiquettes des plus gros émetteurs, recherche d'un site, tableau ; galerie de 16 cartes statiques classées comme l'outil d'origine (tous les sites, par type, TOP 50 + TOP régional, ETS détaillé, filières, réglementaire), fond IGN, villes repères, échelle, nord, PNG par carte | périmètre interne et PNC dans les popups ; avancement des projets internes ; cartes PNC (taille selon les émissions, taille uniforme) |
-| Filières et secteurs | émissions par filière, par secteur de l'inventaire territorial ou par zone industrielle | répartition par secteur SECTEN, CITEPA ou bassin internes |
+| Filières (Filières et secteurs) | émissions par filière, par secteur de l'inventaire territorial ou par zone industrielle | répartition par secteur SECTEN, CITEPA ou bassin internes |
 | Trajectoires | écarts par périmètre ; contrats TOP 50 (objectifs 2030 et 2050 face à la baisse observée depuis 2019, courbe par contrat avec sa cible quand l'année de base est connue, avancement, leviers cités, lauréats AO GPID 2025, tableau avec lien PDF) ; plus gros émetteurs | écart restant au plan TOP 50 une fois les projets comptés ; courbe « avec les projets » (pondérée, avec fourchette) ; cible COP régionale (fichier d'objectifs interne) en seconde référence et en chiffre clé quand le territoire est sa région |
-| Zones industrielles | zones du territoire (lauréats ZIBaC confirmés, émissions, évolution depuis 2019, écart à leur cible), « Voir » en fait le territoire ; pour une zone : chiffres clés, trajectoire face à sa cible propre (ZIBaC Dunkerque) ou à la SNBC, liste des sites | cible interne de `prive/trajectoires.csv` à la place de la cible publique du même nom ; onglet « Impact des projets » de la zone |
+| Zones (zones industrielles et ZIBaC) | zones du territoire (lauréats ZIBaC confirmés, émissions, évolution depuis 2019, écart à leur cible), « Voir » en fait le territoire ; pour une zone : chiffres clés, trajectoire face à sa cible propre (ZIBaC Dunkerque) ou à la SNBC, liste des sites | cible interne de `prive/trajectoires.csv` à la place de la cible publique du même nom ; onglet « Impact des projets » de la zone |
 | Réglementation | fuites de carbone ; exposition carbone (émissions vérifiées moins quotas gratuits), valorisée à un prix du quota saisi | plans de neutralité climatique |
-| Aides et projets | aides ADEME rattachées aux sites (par levier, par famille, liste), Innovation Fund | — |
+| Aides (ADEME et Innovation Fund) | aides ADEME rattachées aux sites (par levier, par famille, liste), Innovation Fund | — |
 | Projets | (onglet affiché seulement avec le calque privé) | filtres filière, statut, entreprise ; puissance appelée, raccordements, eau, CAPEX engagés ou à confirmer ; baisse de GES pondérée et fourchette ; coût à la tonne (engagés, à confirmer, lauréats comparés aux seuils ADEME) ; nuages coût privé et coût pour l'État, financement par filière ou bassin, mix énergétique, leviers ; registre des projets (bouton « Fiche » vers le projet) et priorisation des sites |
 | Sources | journal d'ingestion, couverture par année, rattachement des aides, sources | nombre de sites enrichis et de lignes sans site public (jamais leur contenu) |
 

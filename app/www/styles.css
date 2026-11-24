@@ -41,7 +41,7 @@ body { font-family: var(--text); }
 .bslib-page-navbar > .container-fluid {
   max-width: 1680px; margin: 0 auto; padding: 24px 32px 48px;
 }
-.bslib-page-navbar > .navbar > .container-fluid { max-width: 1680px; padding: 0 32px; }
+.bslib-page-navbar > .navbar > .container-fluid { max-width: none; padding: 0 24px; }
 @media (max-width: 768px) {
   .bslib-page-navbar > .container-fluid { padding: 16px 16px 32px; }
   .bslib-page-navbar > .navbar > .container-fluid { padding: 0 16px; }
@@ -56,20 +56,30 @@ body { font-family: var(--text); }
 /* Navigation: steel band, orange signal under the active tab */
 .navbar { background: var(--steel) !important; border-bottom: 3px solid var(--signal); }
 .navbar-brand {
-  font-family: var(--cond); font-weight: 700; font-size: 1.15rem; color: #fff !important;
-  text-transform: uppercase; letter-spacing: 0.06em;
+  font-family: var(--cond); font-weight: 700; font-size: 1.05rem; color: #fff !important;
+  text-transform: uppercase; letter-spacing: 0.04em; margin-right: 1.25rem;
 }
 .navbar .nav-link {
-  font-family: var(--cond); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
-  font-size: 0.86rem; color: #a9b3bb !important; border-bottom: 3px solid transparent;
-  margin-bottom: -3px; padding-top: 1rem; padding-bottom: calc(1rem - 3px);
+  font-family: var(--cond); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 0.82rem; color: #a9b3bb !important; border-bottom: 3px solid transparent;
+  margin-bottom: -3px; padding-top: 1rem; padding-bottom: calc(1rem - 3px); white-space: nowrap;
+}
+.navbar-expand-xl .navbar-nav .nav-link { padding-left: 0.6rem; padding-right: 0.6rem; }
+/* one line from 1200 px: no gap between the tabs (the links have their padding) */
+.navbar .navbar-nav.nav-underline { gap: 0; flex-wrap: nowrap; }
+/* folded menu (below 1200 px): the active tab is marked on the left */
+@media (max-width: 1199.98px) {
+  .navbar .nav-link { border-bottom: 0; border-left: 3px solid transparent; margin-bottom: 0;
+    padding: 0.45rem 0.75rem; }
+  .navbar .nav-link.active { border-left-color: var(--signal); }
+  .badge-internal { margin: 0.4rem 0 0.6rem 0.75rem; display: inline-block; }
 }
 .navbar .nav-link.active, .navbar .nav-link:hover { color: #fff !important; }
 .navbar .nav-link.active { border-bottom-color: var(--signal); }
 .badge-internal {
   border: 1px solid #f2b37f; color: #ffd9bd; background: transparent; font-family: var(--cond);
-  text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding: 3px 8px;
-  border-radius: 2px; font-size: 0.78rem;
+  text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; padding: 2px 6px;
+  border-radius: 2px; font-size: 0.72rem; white-space: nowrap; margin-left: 0.6rem;
 }
 
 /* Territory and reference, above every tab */
