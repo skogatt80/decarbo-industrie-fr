@@ -183,6 +183,10 @@ body { font-family: var(--text); }
 .chart-subtitle { color: var(--muted); font-size: 0.78rem; margin: 2px 0 0; }
 .chart-foot { color: var(--muted); font-size: 0.8rem; margin: 6px 0 0; }
 .chart-controls { margin-bottom: 4px; }
+.map-plot img { width: 100%; height: auto; }
+.map-card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.map-card-sub { display: block; color: var(--muted); font-size: 0.78rem; text-transform: none;
+  letter-spacing: 0; font-weight: 400; }
 .chart-controls .form-group { margin-bottom: 4px; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-end; margin-bottom: 16px; }

@@ -1,7 +1,6 @@
-# Sites: filterable interactive map and table of sites (mod_maps_ui), gallery
-# of the static maps (decarbo::map_specs()) with PNG export (mod_static_maps_ui).
-# Both parts share the module id and server. The popups are built on click and
-# open the site sheet (mod_sheet.R).
+# Cartographie › Carte interactive: filterable interactive map and table of
+# sites. The popups are built on click and open the site sheet (mod_sheet.R).
+# The static maps are in mod_gallery.R.
 
 COLOR_BY <- list(
   "Catégories" = c("Périmètre" = "perimeter", "Filière" = "filiere",
@@ -15,12 +14,6 @@ COLOR_BY <- list(
 
 LABELS <- c("Aucune" = "none", "10 plus gros émetteurs" = "top10",
             "25 plus gros émetteurs" = "top25")
-
-spec_choices <- function() {
-  specs <- map_specs()
-  stats::setNames(specs$id, paste0(sub(" — {territoire}", "", specs$title, fixed = TRUE), " (",
-                                   specs$subtitle, ")"))
-}
 
 mod_maps_ui <- function(id, data) {
   ns <- NS(id)
@@ -40,19 +33,6 @@ mod_maps_ui <- function(id, data) {
     bslib::card(full_screen = TRUE, leaflet::leafletOutput(ns("map"), height = 600)),
     bslib::card(bslib::card_header(textOutput(ns("count"), inline = TRUE)),
                 reactable::reactableOutput(ns("table")))
-  )
-}
-
-mod_static_maps_ui <- function(id) {
-  ns <- NS(id)
-  tagList(
-    htmltools::div(
-      class = "toolbar",
-      selectInput(ns("spec"), "Carte", spec_choices(), width = "640px"),
-      uiOutput(ns("zone_ui")),
-      downloadButton(ns("download"), "Télécharger en PNG", class = "btn-outline-primary")
-    ),
-    bslib::card(full_screen = TRUE, plotOutput(ns("static"), height = "720px"))
   )
 }
 
@@ -87,38 +67,5 @@ mod_maps_server <- function(id, data, ctx) {
     })
     output$count <- renderText(paste("Sites sélectionnés :", fmt_int(nrow(filtered()))))
     output$table <- reactable::renderReactable(sites_table(filtered()))
-
-    spec <- reactive(map_spec(req(input$spec)))
-    zones <- reactive(territory_zones(data$sites, ctx$terr()))
-    output$zone_ui <- renderUI({
-      if (!isTRUE(spec()$zone) || nrow(zones()) == 0) return(NULL)
-      selectInput(session$ns("zone"), "Zone",
-                  stats::setNames(zones()$zone_id, zones()$zone_name), width = "260px")
-    })
-
-    # The IGN background is read once per territory (GeoPackage of ~50 MB).
-    background <- reactive(load_background(ctx$terr())) |>
-      bindCache(ctx$terr()$level, ctx$terr()$code)
-
-    static_map <- reactive({
-      zone <- NULL
-      if (isTRUE(spec()$zone)) {
-        validate(need(nrow(zones()) > 0, "Aucune zone industrielle référencée dans ce territoire."))
-        zone <- if (isTRUE(input$zone %in% zones()$zone_id)) input$zone else zones()$zone_id[1]
-      }
-      map_static(data$sites, spec(), ctx$terr(), background(), zone = zone)
-    })
-
-    output$static <- renderPlot(static_map(), res = 96) |>
-      bindCache(input$spec, input$zone, ctx$terr()$level, ctx$terr()$code)
-
-    output$download <- downloadHandler(
-      filename = function() {
-        paste0("carte_", input$spec, "_", ctx$terr()$code %||% "france", ".png")
-      },
-      content = function(file) {
-        ggplot2::ggsave(file, static_map(), width = 10, height = 8, dpi = 200, bg = "white")
-      }
-    )
   })
 }

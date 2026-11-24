@@ -17,7 +17,7 @@ L'appli s'ouvre sur http://127.0.0.1:3838. En développement, elle charge le pac
 |---|---|
 | `DECARBO_DATA_DIR` | dossier des données (`<dir>/curated`), `data/` par défaut |
 | `DECARBO_PRIVATE` | `false` : ne jamais lire `prive/`. **Obligatoire pour toute mise en ligne** |
-| `DECARBO_BACKGROUND_GPKG` | GeoPackage IGN ADMIN EXPRESS COG CARTOPLUS, fond des cartes statiques (sans lui, les cartes n'ont pas de fond) |
+| `DECARBO_BACKGROUND_GPKG` | GeoPackage IGN ADMIN EXPRESS COG CARTOPLUS, fond des cartes statiques. Par défaut, le premier `.gpkg` de `data/fond_carte/` ; sans fichier, les cartes n'ont pas de fond |
 
 ## Onglets
 
@@ -27,7 +27,8 @@ vigueur ou SNBC 3 provisoire) se choisissent en haut de page, au-dessus de tous 
 | Onglet | Données publiques | En plus, avec le calque privé |
 |---|---|---|
 | Synthèse | émissions et trajectoire du territoire, carte, écart au plan TOP 50, aides, sites par périmètre, zones industrielles du territoire (un clic en fait le territoire) | nombre de projets, abattement pondéré |
-| Sites | carte filtrable (périmètre, filière, sites actifs), couleur au choix (périmètre, filière, statut, fuites de carbone, aide ADEME, projet le plus avancé, classe d'émissions, gros émetteurs), étiquettes des plus gros émetteurs, recherche d'un site, tableau ; émissions par filière, par secteur de l'inventaire territorial ou par zone industrielle ; 15 cartes statiques exportables en PNG | périmètre interne et PNC dans les popups ; avancement des projets internes ; répartition par secteur SECTEN, CITEPA ou bassin internes |
+| Cartographie | carte interactive filtrable (périmètre, filière, sites actifs), couleur au choix (périmètre, filière, statut, fuites de carbone, aide ADEME, projet le plus avancé, classe d'émissions, gros émetteurs), étiquettes des plus gros émetteurs, recherche d'un site, tableau ; galerie de 16 cartes statiques classées comme l'outil d'origine (tous les sites, par type, TOP 50 + TOP régional, ETS détaillé, filières, réglementaire), fond IGN, villes repères, échelle, nord, PNG par carte | périmètre interne et PNC dans les popups ; avancement des projets internes ; cartes PNC (taille selon les émissions, taille uniforme) |
+| Filières et secteurs | émissions par filière, par secteur de l'inventaire territorial ou par zone industrielle | répartition par secteur SECTEN, CITEPA ou bassin internes |
 | Trajectoires | écarts par périmètre, contrats TOP 50, plus gros émetteurs | écart restant au plan TOP 50 une fois les projets comptés ; courbe « avec les projets » (pondérée, avec fourchette) ; cible COP régionale (fichier d'objectifs interne) en seconde référence et en chiffre clé quand le territoire est sa région |
 | Zones industrielles | zones du territoire (lauréats ZIBaC confirmés, émissions, évolution depuis 2019, écart à leur cible), « Voir » en fait le territoire ; pour une zone : chiffres clés, trajectoire face à sa cible propre (ZIBaC Dunkerque) ou à la SNBC, liste des sites | cible interne de `prive/trajectoires.csv` à la place de la cible publique du même nom ; onglet « Impact des projets » de la zone |
 | Réglementation | fuites de carbone ; exposition carbone (émissions vérifiées moins quotas gratuits), valorisée à un prix du quota saisi | plans de neutralité climatique |

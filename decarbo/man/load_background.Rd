@@ -18,9 +18,13 @@ load_background(
 \item{dir}{folder of the reference tables}
 }
 \value{
-list(departments = sf, outline = sf) in Lambert-93, or NULL
+list(departments, outline, towns, department_labels) of sf objects in
+Lambert-93 (\code{department_labels} NULL for France), or NULL
 }
 \description{
-The GeoPackage is not versioned (52 MB): pass its path, or set the option
-\code{decarbo.background_gpkg}. Without it, maps are drawn without background.
+The GeoPackage is not versioned (52 MB): pass its path, set the option
+\code{decarbo.background_gpkg}, or put it in \verb{data/fond_carte/}. Without it, maps
+are drawn without background. Reference towns: regional capitals for
+France, sub-prefectures and prefectures for a region or a department, the
+communes of an industrial zone.
 }

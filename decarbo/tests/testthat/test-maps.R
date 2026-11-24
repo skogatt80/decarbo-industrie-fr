@@ -9,7 +9,11 @@ test_that("colours are looked up by name", {
 
 test_that("map specifications are consistent", {
   expect_false(anyDuplicated(map_specs()$id) > 0)
-  expect_true(all(map_specs()$color_by %in% c("perimeter", "filiere", "carbon_leakage", "aid")))
+  expect_true(all(map_specs()$color_by %in% c("perimeter", "filiere", "carbon_leakage", "aid",
+                                              "pnc")))
+  expect_type(map_specs()$private, "logical")
+  expect_equal(map_specs()$id[map_specs()$private], c("pnc", "pnc_taille_fixe"))
+  expect_false(any(is.na(map_specs()$group)))
   expect_true(all(map_specs()$size_by %in% c("ges", "fixed")))
   expect_true(all(map_specs()$labels %in% c("none", "all", "top")))
   perims <- unlist(strsplit(map_specs()$perimeters[!is.na(map_specs()$perimeters)], ";"))
@@ -70,6 +74,41 @@ test_that("interactive map", {
   expect_match(popups[1], "Contrat TOP 50 : −50 % en 2030", fixed = TRUE)
   expect_match(popups[1], "<svg class='dc-spark'", fixed = TRUE)
   expect_equal(format_tonnes(c(5362700, 40000, 12, NA)), c("5,36 Mt", "40 kt", "12 t", "n.d."))
+})
+
+test_that("static maps: names, furniture and internal PNC map", {
+  s <- make_sites()
+  expect_equal(map_labels(c("TEREOS", "TEREOS", "ARC"), c("ATTIN", "ORIGNY", "ARQUES")),
+               c("TEREOS (Attin)", "TEREOS (Origny)", "ARC"))
+  hdf <- territory("region", "32", dir = refs_dir())
+  bg <- background_for_tests()
+  lille <- sf::st_sfc(sf::st_point(c(7.04e5, 7.06e6)), crs = 2154)
+  bg$towns <- sf::st_sf(name = "Lille", geometry = lille)
+  g <- map_static(s, "tous_sites", hdf, background = bg, dir = refs_dir())
+  expect_no_error(ggplot2::ggplot_build(g))
+  layers <- vapply(g$layers, function(l) class(l$geom)[1], "")
+  expect_true(all(c("GeomSegment", "GeomText") %in% layers))  # scale bar, north arrow
+  expect_match(g$labels$caption, "fond IGN")
+  expect_false(grepl("fond IGN", map_static(s, "tous_sites", hdf, dir = refs_dir())$labels$caption))
+  s$pnc <- c(TRUE, FALSE, NA, NA, NA)
+  pnc <- map_data(s, map_spec("pnc"))
+  expect_equal(pnc$legend, "Plan de neutralité climatique")
+  expect_equal(pnc$data$color[pnc$data$site_id == "a"], "Oui")
+  expect_equal(unique(map_data(make_sites(), map_spec("pnc"))$data$color), "n.d.")
+})
+
+test_that("background of a territory from the IGN GeoPackage", {
+  gpkg <- default_background_gpkg(find_root(testthat::test_path()))
+  skip_if(is.null(gpkg), "IGN GeoPackage not in data/fond_carte")
+  hdf <- load_background(territory("region", "32", dir = refs_dir()), gpkg = gpkg)
+  expect_equal(nrow(hdf$departments), 5)
+  expect_true(all(c("Lille", "Dunkerque", "Amiens") %in% hdf$towns$name))
+  expect_equal(nrow(hdf$department_labels), 5)
+  zone <- load_background(territory("zone", "dunkerque", dir = refs_dir()), gpkg = gpkg)
+  expect_true("Grande-Synthe" %in% zone$towns$name)
+  fr <- load_background(territory("france", dir = refs_dir()), gpkg = gpkg)
+  expect_null(fr$department_labels)
+  expect_equal(nrow(fr$towns), 13)  # mainland regional capitals
 })
 
 test_that("the map of France leaves overseas sites out", {

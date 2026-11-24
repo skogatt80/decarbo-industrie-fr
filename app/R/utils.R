@@ -140,6 +140,25 @@ data_table <- function(d, columns = list(), ...) {
           c(list(d, columns = columns), utils::modifyList(defaults, list(...))))
 }
 
+# Without ragg, Shiny and ggsave draw PNGs with the Windows GDI device, which
+# renders the small circle outlines of the maps as stars: cairo instead.
+use_cairo <- function() !requireNamespace("ragg", quietly = TRUE) && isTRUE(capabilities("cairo"))
+
+# Drawn at a fixed size (the proportions of the PNG export, so that the labels are
+# placed as in the export), then scaled to the card width by CSS (.map-plot).
+render_map_plot <- function(plot_fun, width = 1000, height = 800) {
+  if (use_cairo()) {
+    renderPlot(plot_fun(), width = width, height = height, res = 96, type = "cairo")
+  } else {
+    renderPlot(plot_fun(), width = width, height = height, res = 96)
+  }
+}
+
+png_device <- function() {
+  if (!use_cairo()) return("png")
+  function(filename, ...) grDevices::png(filename, ..., type = "cairo")
+}
+
 # Shiny input set by the links that open the site sheet (popups, tables).
 SHEET_INPUT <- "open_sheet"
 

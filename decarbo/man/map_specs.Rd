@@ -13,7 +13,8 @@ data.frame, one row per map
 Read from \code{inst/extdata/map_specs.csv}. Columns: \code{id}; \code{title} and
 \code{subtitle} (\code{{territoire}} is replaced by the territory name); \code{perimeters}
 (\verb{;}-separated labels, empty = all); \code{color_by} (\code{perimeter}, \code{filiere},
-\code{carbon_leakage}, \code{aid}); \code{size_by} (\code{ges} or \code{fixed}); \code{labels} (\code{none},
-\code{all}, \code{top}) and \code{label_n}; \code{zone} (zoom on the largest industrial zone of
-the territory).
+\code{carbon_leakage}, \code{aid}, \code{pnc}); \code{size_by} (\code{ges} or \code{fixed}); \code{labels}
+(\code{none}, \code{all}, \code{top}) and \code{label_n}; \code{zone} (zoom on the largest industrial
+zone of the territory); \code{group} (\verb{;}-separated sections of the map gallery);
+\code{private} (needs the private overlay).
 }

@@ -184,8 +184,10 @@ EU Registry (PERMIT_IDENTIFIER, 8 chiffres) ──zfill(10)──► code AIOT �
   vérifiées sur une page officielle : elles restent à `false`.
 - Cible ZIBaC Dunkerque publiée : −30 % en 2030 (réf. 2020), neutralité carbone en 2050
   (`trajectories.csv`, `zibac_dunkerque`, source : page ZIBaC de Dunkerque l'Énergie Créative).
-- Fond de carte : ADMIN EXPRESS COG CARTO PLUS **France entière** (GPKG, édition 2025), déjà présent dans
-  `carto-decarbo-hdf/fond_carte/`, à recopier hors Git.
+- Fond de carte : ADMIN EXPRESS COG CARTO PLUS **France entière** (GPKG, édition 2025, licence ouverte
+  Etalab 2.0), copié de `carto-decarbo-hdf/fond_carte/` dans `data/fond_carte/` (hors Git), où l'appli le
+  trouve sans configuration. Couches lues : `departement`, `chef_lieu_de_region`,
+  `chef_lieu_d_arrondissement`, `commune` (villes repères d'une zone).
 
 ## Contrôles de cohérence retenus pour les phases suivantes
 

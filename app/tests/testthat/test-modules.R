@@ -54,11 +54,11 @@ test_that("synthesis tab", {
   })
 })
 
-test_that("maps tab: filters and static maps", {
+test_that("maps tab: filters, interactive map and table", {
   d <- fixture_data()
   testServer(mod_maps_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
     session$setInputs(color_by = "filiere", labels = "top10", perimeters = PERIMETERS,
-                      filieres = NULL, active_only = TRUE, spec = "tous_sites")
+                      filieres = NULL, active_only = TRUE)
     expect_equal(filtered()$site_id, c("a", "b", "e"))
     expect_no_error(output$map)
     for (by in unlist(COLOR_BY)) {
@@ -71,11 +71,28 @@ test_that("maps tab: filters and static maps", {
     expect_no_error(output$table)
     session$setInputs(perimeters = "TOP 50 national", filieres = "Ciment")
     expect_equal(filtered()$site_id, "e")
-    expect_s3_class(static_map(), "ggplot")
-    session$setInputs(spec = "zone_taille_fixe")
-    expect_equal(zones()$zone_id, "dunkerque")
-    expect_match(static_map()$labels$title, "Dunkerque")
   })
+})
+
+test_that("map gallery: every map of every group, zoomed maps on the chosen zone", {
+  d <- fixture_data()
+  places <- gallery_placements(d)
+  expect_setequal(unique(places$group), GALLERY_GROUPS)
+  expect_false(any(c("pnc", "pnc_taille_fixe") %in% places$spec))  # no private overlay
+  expect_false(anyDuplicated(places$output) > 0)
+  expect_true(all(c("Par type", "ETS détaillé") %in% places$group[places$spec == "ets"]))
+  ui <- as.character(mod_gallery_ui("gallery", d))
+  expect_match(ui, "TOP 50 + TOP régional", fixed = TRUE)
+  testServer(mod_gallery_server, args = list(data = d, ctx = ctx_for(d, "region", "32")), {
+    session$setInputs(zone = "dunkerque")
+    expect_equal(zone_id(), "dunkerque")
+    map <- session$returned
+    expect_s3_class(map("tous_sites"), "ggplot")
+    expect_match(map("zone_taille_fixe")$labels$title, "Dunkerque")
+    for (out in places$output[1:3]) expect_no_error(output[[out]])
+  })
+  private <- gallery_placements(fixture_data(private = TRUE))
+  expect_true(all(c("pnc", "pnc_taille_fixe") %in% private$spec))
 })
 
 test_that("trajectories tab", {

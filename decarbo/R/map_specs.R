@@ -1,20 +1,24 @@
 # One row per map (replaces the 18 scripts R/cartes/carte_*.R of the original
-# dashboard). The two maps on the « Plan de neutralité climatique » (PNC) are
-# dropped: the information is not public.
+# dashboard). The two maps on the « Plan de neutralité climatique » (PNC) need
+# the private overlay (`private = TRUE`).
 
 #' Map specifications
 #'
 #' Read from `inst/extdata/map_specs.csv`. Columns: `id`; `title` and
 #' `subtitle` (`{territoire}` is replaced by the territory name); `perimeters`
 #' (`;`-separated labels, empty = all); `color_by` (`perimeter`, `filiere`,
-#' `carbon_leakage`, `aid`); `size_by` (`ges` or `fixed`); `labels` (`none`,
-#' `all`, `top`) and `label_n`; `zone` (zoom on the largest industrial zone of
-#' the territory).
+#' `carbon_leakage`, `aid`, `pnc`); `size_by` (`ges` or `fixed`); `labels`
+#' (`none`, `all`, `top`) and `label_n`; `zone` (zoom on the largest industrial
+#' zone of the territory); `group` (`;`-separated sections of the map gallery);
+#' `private` (needs the private overlay).
 #' @return data.frame, one row per map
 #' @export
 map_specs <- function() {
   path <- system.file("extdata", "map_specs.csv", package = "decarbo", mustWork = TRUE)
-  utils::read.csv(path, stringsAsFactors = FALSE, fileEncoding = "UTF-8", na.strings = "")
+  specs <- utils::read.csv(path, stringsAsFactors = FALSE, fileEncoding = "UTF-8",
+                           na.strings = "")
+  specs$private <- as.logical(specs$private)
+  specs
 }
 
 #' One map specification
@@ -37,6 +41,7 @@ map_data <- function(sites, spec) {
     filiere = as.character(d$filiere),
     carbon_leakage = as.character(flag_label(d$carbon_leakage)),
     aid = as.character(flag_label(!is.na(d$aid_decarb_eur) & d$aid_decarb_eur > 0)),
+    pnc = as.character(flag_label(d$pnc %||% rep(NA, nrow(d)))),
     status = ifelse(is.na(d$active), "n.d.", ifelse(d$active, "Actif", "Fermé")),
     projects = as.character(d$project_stage %||% rep("Aucun projet", nrow(d))),
     ges_class = as.character(ges_class(d$ges)),
@@ -48,11 +53,12 @@ map_data <- function(sites, spec) {
     projects = PROJECT_STAGE_COLORS, ges_class = GES_CLASS_COLORS, big = BIG_EMITTER_COLORS,
     FLAG_COLORS
   )
+  names_shown <- map_labels(d$name, d$commune)
   d$label <- switch(spec$labels,
     none = rep(NA_character_, nrow(d)),
-    all = d$name,
+    all = names_shown,
     top = ifelse(rank(-d$ges, ties.method = "first", na.last = "keep") <= spec$label_n,
-                 d$name, NA_character_)
+                 names_shown, NA_character_)
   )
   present <- colors_for(d$color, palette)
   # Legend in the order of the reference palette (perimeters TOP 50 -> Hors ETS...).
@@ -61,6 +67,7 @@ map_data <- function(sites, spec) {
        legend = switch(spec$color_by, perimeter = "Périmètre", filiere = "Filière",
                        carbon_leakage = "Exposé aux fuites de carbone",
                        aid = "Aide ADEME à la décarbonation", status = "Statut du site",
+                       pnc = "Plan de neutralité climatique",
                        projects = "Projet le plus avancé",
                        ges_class = "Émissions (dernière année)", big = "Gros émetteurs"))
 }

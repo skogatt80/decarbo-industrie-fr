@@ -14,13 +14,13 @@ app_ui <- function(data) {
     ),
     bslib::nav_panel("Synthèse", mod_synthesis_ui("synthesis")),
     bslib::nav_panel(
-      "Sites",
+      "Cartographie",
       bslib::navset_underline(
-        bslib::nav_panel("Carte et liste", mod_maps_ui("maps", data)),
-        bslib::nav_panel("Filières et secteurs", mod_filieres_ui("filieres", data)),
-        bslib::nav_panel("Cartes à exporter", mod_static_maps_ui("maps"))
+        bslib::nav_panel("Carte interactive et liste", mod_maps_ui("maps", data)),
+        bslib::nav_panel("Galerie de cartes", mod_gallery_ui("gallery", data))
       )
     ),
+    bslib::nav_panel("Filières et secteurs", mod_filieres_ui("filieres", data)),
     bslib::nav_panel("Trajectoires", mod_trajectories_ui("trajectories")),
     bslib::nav_panel("Zones industrielles", mod_zones_ui("zones")),
     bslib::nav_panel("Réglementation", mod_regulatory_ui("regulatory", data)),
@@ -57,6 +57,7 @@ app_server <- function(data) {
     }, once = TRUE)
     mod_synthesis_server("synthesis", data, ctx)
     mod_maps_server("maps", data, ctx)
+    mod_gallery_server("gallery", data, ctx)
     mod_filieres_server("filieres", data, ctx)
     mod_trajectories_server("trajectories", data, ctx)
     mod_zones_server("zones", data, ctx)
