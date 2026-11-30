@@ -1,7 +1,21 @@
 # decarbo-industrie-fr
 
+[![ci](https://github.com/skogatt80/decarbo-industrie-fr/actions/workflows/ci.yml/badge.svg)](https://github.com/skogatt80/decarbo-industrie-fr/actions/workflows/ci.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
+**EN.** Mapping and tracking the decarbonisation of French industrial sites, rebuilt **from public
+data only** (EU ETS, IREP, Géorisques, SIRENE, ADEME). A Python pipeline (uv, httpx, Polars,
+DuckDB) downloads the sources and links them into Parquet tables keyed on the AIOT site code; an R
+package computes indicators, emission trajectories against national targets (SNBC, Fit for 55,
+TOP 50 contracts) and maps; a Shiny app explores any territory (France, region, département,
+industrial zone).
+
 Cartographie et suivi de la décarbonation des sites industriels français, construits
 **uniquement à partir de données publiques** (EU ETS, IREP, Géorisques, SIRENE, ADEME).
+
+![Synthèse Hauts-de-France : émissions des sites actifs, écart à la trajectoire SNBC 2, carte des sites](docs/img/synthese-hdf.png)
+
+![Trajectoires France : écarts aux cibles par périmètre (TOP 50, ETS, tous sites)](docs/img/trajectoires-france.png)
 
 > Projet en construction. État d'avancement et choix méthodologiques : `docs/`.
 
@@ -48,10 +62,13 @@ Détails, règles métier et calque privé : [`docs/r-package.md`](docs/r-packag
 & "C:\Program Files\R\R-4.6.0\bin\Rscript.exe" scripts/run_app.R
 ```
 
-L'appli compte 6 onglets : synthèse, sites (carte, filières, cartes à exporter), trajectoires,
-réglementation, aides et projets, sources. Pour toute mise en ligne, définir
+L'appli compte 8 onglets : synthèse, cartographie (carte interactive et galerie de cartes à
+exporter), filières, trajectoires, zones industrielles, réglementation, aides, sources. Pour toute mise en ligne, définir
 `DECARBO_PRIVATE=false` afin que `prive/` ne soit jamais lu. Détails : [`docs/app.md`](docs/app.md).
 
 ## Sources et licences
 
 Le détail des schémas vérifiés figure dans [`docs/sources.md`](docs/sources.md).
+
+Le code est sous licence [MIT](LICENSE). Les données restent sous la licence de leurs sources
+(voir `docs/sources.md`) ; les polices embarquées sont sous licence OFL (`app/www/fonts/`).
