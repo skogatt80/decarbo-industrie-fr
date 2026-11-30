@@ -207,21 +207,31 @@ def lookup_each[R](
     unavailable = 0
     give_up = threading.Event()
     failed = object()
+    # Counted by the workers themselves: when the main thread did it while reading
+    # pool.map in order, fast-failing workers could run through every key first.
+    lock = threading.Lock()
+    done = failures = 0
 
     def task(key: str) -> object:
+        nonlocal done, failures
         if give_up.is_set():
             return failed
         try:
-            return fetch_one(key)
+            result = fetch_one(key)
         except SourceUnavailable:
-            return failed
+            result = failed
+        with lock:
+            done += 1
+            if result is failed:
+                failures += 1
+                if failures == done == FAIL_FAST_AFTER:
+                    give_up.set()
+        return result
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for i, result in enumerate(pool.map(task, keys), 1):
             if result is failed:
                 unavailable += 1
-                if unavailable == i == FAIL_FAST_AFTER:
-                    give_up.set()
             elif result is not None:
                 found.append(result)
             if i % 250 == 0:
