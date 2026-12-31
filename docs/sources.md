@@ -27,6 +27,34 @@ EU Registry (PERMIT_IDENTIFIER, 8 chiffres) ──zfill(10)──► code AIOT �
 
 ---
 
+## Licences et attributions des cinq sources
+
+*Pages consultées le 31/12/2026. Ce relevé n'est pas un avis juridique.*
+
+| Source | Producteur | Licence trouvée | Obligation | Où c'est écrit |
+|---|---|---|---|---|
+| EU ETS (registre de l'Union) | Commission européenne, DG CLIMA | CC BY 4.0, sauf indication contraire | Citer la source et signaler les modifications | [Mentions légales de la Commission](https://commission.europa.eu/legal-notice_en), liées en bas de la [page du registre](https://climate.ec.europa.eu/eu-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en). Le fichier lui-même n'en indique aucune |
+| IREP | Ministère de la Transition écologique | Licence Ouverte (Etalab), première version | Citer la source et la date de mise à jour | [Fiche data.gouv.fr du ministère](https://www.data.gouv.fr/datasets/registre-francais-des-emissions-polluantes), [texte](https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf). La fiche date de 2021 ; les millésimes suivants viennent du même serveur |
+| Géorisques, API ICPE | Ministère et BRGM | **Non confirmée** | À confirmer | La [fiche de l'API](https://www.data.gouv.fr/dataservices/api-georisques) n'indique pas de licence, et le site georisques.gouv.fr est fermé du 31/12/2026 au 04/01/2027 |
+| SIRENE | Insee | Licence Ouverte 2.0 pour la base | Citer la source et la date de mise à jour | [Fiche data.gouv.fr de l'Insee](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret), [texte](https://github.com/etalab/licence-ouverte/blob/master/LO.md). L'[API utilisée](https://recherche-entreprises.api.gouv.fr/openapi.json) (DINUM) ne donne pas de licence propre aux données : elle affiche une licence MIT, sans préciser ce qu'elle couvre |
+| Aides ADEME | ADEME | Licence Ouverte 2.0 | Citer la source et la date de mise à jour | [Fiche data.gouv.fr de l'ADEME](https://www.data.gouv.fr/datasets/les-aides-financieres-de-lademe-1) |
+
+**Attribution des données publiées dans ce dépôt** (échantillon `dbt/sample/`, référentiels, captures d'écran) :
+
+> Sources : Commission européenne, registre de l'Union EU ETS (extraction du 01/04/2026, CC BY 4.0) ; ministère de la
+> Transition écologique, IREP (millésimes 2008 à 2025) et Géorisques ; Insee, base Sirene ; ADEME, aides
+> financières. Données téléchargées le 28/10/2026, puis modifiées : filtrées, reliées par site, agrégées et classées
+> par filière et par périmètre. Aucun de ces organismes n'a validé ce travail.
+
+**Échantillon de 48 sites (`dbt/sample/`) :** il contient des noms d'établissements, leur localisation et leurs émissions,
+sans nom de personne ni coordonnées de contact. EU ETS et IREP en autorisent la publication avec l'attribution ci-dessus. **À
+confirmer :** l'identité et la position de deux sites (`0003205118` et `0003105453`) viennent de Géorisques.
+
+**Non vérifié ici :** les conditions des documents recopiés dans `referentiels/` (contrats TOP 50, Innovation Fund, GPID,
+trajectoires). La licence du fond de carte IGN est indiquée au § 10.
+
+---
+
 ## 1. EU ETS — fichiers officiels de la Commission ✅ (source primaire ETS)
 
 - **Page** : https://climate.ec.europa.eu/eu-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en
