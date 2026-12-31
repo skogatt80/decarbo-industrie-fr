@@ -162,5 +162,6 @@ exporter), filières, trajectoires, zones industrielles, réglementation, aides,
 
 Le détail des schémas vérifiés figure dans [`docs/sources.md`](docs/sources.md).
 
-Le code est sous licence [MIT](LICENSE). Les données restent sous la licence de leurs sources
-(voir `docs/sources.md`) ; les polices embarquées sont sous licence OFL (`app/www/fonts/`).
+Le code est sous licence [MIT](LICENSE). Les données, y compris l'échantillon `dbt/sample/`, restent sous la
+licence de leurs sources : licences, attribution et point à confirmer (Géorisques) sont dans
+[`docs/sources.md`](docs/sources.md#licences-et-attributions-des-cinq-sources) ; les polices embarquées sont sous licence OFL (`app/www/fonts/`).
