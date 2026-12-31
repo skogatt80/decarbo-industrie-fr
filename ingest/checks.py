@@ -12,6 +12,31 @@ from .build.perimeter import PERIMETERS, TOP_REGIONAL
 GAP_ALERT_KM = 5
 
 
+# A blocked run is better than marts built from an empty or half-empty source.
+REQUIRED_TABLES = ("sites", "base_sites", "emissions", "allocations")
+
+
+def source_failures(tables: dict[str, pl.DataFrame]) -> list[str]:
+    """Sources that could not be read at all during the last run (`journal`)."""
+    journal = tables.get("journal")
+    if journal is None:
+        return ["no journal table"]
+    down = journal.filter(pl.col("status") == "unavailable")
+    return [f"source {r['source']} unavailable: {r['detail']}" for r in down.iter_rows(named=True)]
+
+
+def table_failures(tables: dict[str, pl.DataFrame]) -> list[str]:
+    """Missing or empty tables, and duplicated keys."""
+    problems = [
+        f"table {name} missing or empty"
+        for name in REQUIRED_TABLES
+        if name not in tables or tables[name].is_empty()
+    ]
+    if "sites" in tables and tables["sites"]["site_id"].is_duplicated().any():
+        problems.append("duplicated site_id in sites")
+    return problems
+
+
 def _pct(part: int, whole: int) -> str:
     return f"{part}/{whole} ({100 * part / whole:.1f} %)" if whole else f"{part}/0"
 

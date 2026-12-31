@@ -89,6 +89,52 @@ Comparaison sur les données du 2026-10-28 (faite le 2026-12-31) :
 sans les vérifier. Retrouver les mêmes chiffres montre que la règle est bien recopiée, pas que la règle ou la source est
 juste. La CI n'utilise que 48 sites réels, extraits par `scripts/make_dbt_sample.py`.
 
+## Orchestration (Airflow)
+
+Un DAG [Airflow](https://airflow.apache.org/) 3.4.1 enchaîne les étapes dans un seul conteneur Docker. Là encore,
+c'est un **projet d'apprentissage local, pas une production**.
+
+```mermaid
+flowchart LR
+  A["ingest<br/>decarbo all --strict"] --> B["validate<br/>decarbo validate"]
+  B --> C["dbt_build<br/>dbt build"]
+  C --> D["export<br/>decarbo export"]
+  D --> E[("data/airflow/export/*.parquet")]
+```
+
+```powershell
+$env:DECARBO_OFFLINE = "1"   # facultatif : aucun téléchargement, fichiers déjà dans data/airflow/raw
+docker compose -f orchestration/compose.yml up -d --build
+docker compose -f orchestration/compose.yml exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+docker compose -f orchestration/compose.yml exec airflow airflow dags unpause -y decarbo_pipeline
+docker compose -f orchestration/compose.yml stop
+```
+
+L'interface est sur <http://127.0.0.1:8080> (utilisateur `admin`), accessible depuis ce PC seulement. Le mot de
+passe est créé au premier démarrage et reste dans le volume Docker. **Activer le DAG lance aussitôt l'exécution du dernier mois** : sans cache, elle
+télécharge toutes les sources.
+
+- **Pannes :** `ingest` échoue si une source est inaccessible, puis réessaie deux fois. `validate` bloque la suite
+  si une table est vide ou si un site est en double ; les anciens exports restent alors en place.
+- **Rejeu :** chaque étape remplace ses fichiers en entier, donc relancer n'ajoute aucun doublon.
+- **DuckDB** n'accepte qu'un processus en écriture : une seule exécution à la fois (`max_active_runs=1`), une seule
+  tâche à la fois, et l'export ouvre la base en lecture seule.
+- **Données séparées :** le conteneur écrit dans `data/airflow/`, pas dans les tables lues par l'appli. `prive/` n'est
+  ni copié dans l'image, ni monté.
+
+Mesures du 2026-12-31, hors ligne, sur les données du 2026-10-28 (Docker Desktop, Windows 11) :
+
+| Mesure | Valeur |
+|---|---|
+| Exécution complète du DAG | 34 s, dont 24 s d'ingestion depuis le cache |
+| Mémoire du conteneur | 0,9 Gio au repos, 1,4 Gio au plus haut relevé |
+| Image Docker | 2,4 Go, dont 1,3 Go pour l'image Airflow officielle |
+| Relance | source retirée exprès : deux échecs, puis succès une fois la source remise |
+| Rejeu du DAG, puis de `dbt_build` seul | exports identiques octet pour octet |
+
+**Limites :** l'exécution avec téléchargement n'a pas été essayée dans Airflow. SQLite, un seul conteneur et la connexion
+simplifiée ne conviennent pas à une production. Personne n'est prévenu en cas d'échec : il faut ouvrir l'interface.
+
 ## Analyse et cartes (package R `decarbo`)
 
 Prérequis : R ≥ 4.6. Le package lit `data/curated/*.parquet` et calcule les indicateurs, les trajectoires,

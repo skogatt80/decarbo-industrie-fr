@@ -1,0 +1,12 @@
+# Everything is excluded unless listed: prive/ and data/ must never enter the image.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!ingest
+!referentiels
+!dbt
+**/__pycache__
+dbt/target*
+dbt/logs
+dbt/sample
