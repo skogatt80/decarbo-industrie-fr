@@ -1,0 +1,10 @@
+# No secret and no personal path: DuckDB is a local file next to the curated tables.
+# DECARBO_DATA_DIR is the variable already used by the Python ingestion and the R package.
+# Relative paths start at the repository root, where the dbt commands are run.
+decarbo:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DECARBO_DATA_DIR', 'data') }}/marts.duckdb"
+      threads: 4

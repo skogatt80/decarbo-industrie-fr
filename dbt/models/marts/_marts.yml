@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: dim_site
+    description: Un site par ligne, avec son année de référence et son statut d'activité.
+    columns:
+      - name: site_id
+        description: Code AIOT sur 10 chiffres, ou `eutl-<id>` sans permis numérique.
+        data_tests: [not_null, unique]
+      - name: site_name
+        description: Nom du site.
+      - name: commune
+        description: Commune du site.
+      - name: department
+        description: Code du département.
+      - name: region_code
+        description: Code INSEE de la région.
+      - name: filiere
+        description: Filière industrielle.
+      - name: perimeter
+        description: Périmètre du site ; nul hors du périmètre suivi.
+      - name: is_ets
+        description: Vrai si le site est couvert par l'EU ETS.
+      - name: lon
+        description: Longitude WGS84.
+      - name: lat
+        description: Latitude WGS84.
+      - name: ref_year
+        description: Dernière année EU ETS disponible, la même pour tous les sites.
+        data_tests: [not_null]
+      - name: ref_emissions_t
+        description: Émissions de l'année de référence, en tonnes ; nul si rien n'est déclaré.
+      - name: last_emission_year
+        description: Dernière année avec des émissions positives.
+      - name: is_active
+        description: Vrai si le site a émis pendant l'année de référence.
+        data_tests: [not_null]
+
+  - name: fct_site_emissions
+    description: Émissions annuelles par site, une seule source par site.
+    columns:
+      - name: site_year_id
+        description: Clé technique (site, année).
+        data_tests: [not_null, unique]
+      - name: site_id
+        description: Site émetteur.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_site'), field: site_id}
+      - name: year
+        description: Année d'émission.
+        data_tests: [not_null]
+      - name: emission_source
+        description: Source de la série du site.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [eu_ets, irep_co2_total]
+      - name: emissions_t
+        description: Tonnes de CO₂e.
+        data_tests: [not_null]
+
+  - name: fct_carbon_exposure
+    description: >
+      Émissions vérifiées moins quotas gratuits, par site ETS et par année. Un besoin positif est à
+      couvrir par des quotas achetés ou mis de côté ; ce n'est pas un coût.
+    columns:
+      - name: site_year_id
+        description: Clé technique (site, année).
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments: {to: ref('fct_site_emissions'), field: site_year_id}
+      - name: site_id
+        description: Site ETS.
+      - name: year
+        description: Année.
+      - name: verified_t
+        description: Émissions vérifiées EU ETS, en tonnes.
+        data_tests: [not_null]
+      - name: free_t
+        description: Quotas gratuits, en tonnes ; 0 si le site n'en reçoit pas.
+        data_tests: [not_null]
+      - name: shortfall_t
+        description: Émissions vérifiées moins quotas gratuits ; négatif en cas d'excédent.
+        data_tests: [not_null]
+
+  - name: agg_region_emissions
+    description: Émissions annuelles des sites actifs du périmètre, par région.
+    columns:
+      - name: region_year_id
+        description: Clé technique (région, année).
+        data_tests: [not_null, unique]
+      - name: region_code
+        description: Code INSEE de la région, `inconnue` si le site n'est pas localisé.
+        data_tests: [not_null]
+      - name: year
+        description: Année d'émission.
+      - name: emissions_t
+        description: Somme des émissions, en tonnes de CO₂e.
+      - name: n_reporting_sites
+        description: Nombre de sites avec une valeur cette année-là.

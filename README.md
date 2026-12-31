@@ -43,6 +43,52 @@ Les tables de référence versionnées (TOP 50, filières, fuites de carbone, ra
 [`referentiels/`](referentiels/README.md). Le dossier `prive/` (non versionné) peut contenir des données
 internes : elles ne servent qu'à des comparaisons locales et ne sont jamais publiées.
 
+## Modèles SQL testés (dbt + DuckDB)
+
+Une partie des calculs est aussi écrite en SQL avec [dbt](https://docs.getdbt.com/), dans `dbt/`. C'est un
+**projet d'apprentissage local, pas une production** : l'appli Shiny et le package R lisent toujours
+`data/curated/`, et rien ne dépend de dbt.
+
+```mermaid
+flowchart LR
+  P["Python<br/>uv run decarbo all"] --> C[("data/curated/*.parquet")]
+  C --> R["Package R et appli Shiny"]
+  C --> S["staging<br/>stg_sites, stg_emissions, stg_allocations"]
+  S --> I["int_site_emissions_yearly<br/>une seule source par site"]
+  I --> M["marts<br/>dim_site, fct_site_emissions,<br/>fct_carbon_exposure, agg_region_emissions"]
+  M --> D[("data/marts.duckdb")]
+```
+
+```powershell
+uv run --group dbt dbt build --project-dir dbt --profiles-dir dbt   # après `uv run decarbo all`
+```
+
+À lancer depuis la racine du dépôt. Les marts vont dans `data/marts.duckdb`, jamais dans `warehouse.duckdb`,
+que l'ingestion Python remplace à chaque run.
+
+| Table | Une ligne par | Règle reprise de |
+|---|---|---|
+| `dim_site` | site | `add_reference_emissions` (Python) |
+| `fct_site_emissions` | site et année | `site_series` (Python) |
+| `fct_carbon_exposure` | site ETS et année | `carbon_exposure()` (R) |
+| `agg_region_emissions` | région et année | `emission_series()` (R) |
+
+`dbt build` lance 43 tests : clés uniques et non nulles, liens entre tables, valeurs autorisées, émissions
+jamais négatives, et égalité avec les séries et l'année de référence calculées en Python.
+
+Comparaison sur les données du 2026-10-28 (faite le 2026-12-31) :
+
+| Calcul existant | Lignes | Total | Écart avec dbt |
+|---|---|---|---|
+| Séries des sites du périmètre, 2008-2025 (Python) | 10 859 | 1 174,0 Mt | 0 |
+| Année de référence 2025, tous les sites (Python) | 1 934 | 67,7 Mt | 0 |
+| Émissions par région des sites actifs (R) | 241 | 1 024,4 Mt | 0 |
+| Émissions vérifiées moins quotas gratuits (R) | 18 010 | 219,3 Mt | 0 |
+
+**Limites :** l'identification des sites, la filière et le périmètre restent calculés en Python ; dbt les lit
+sans les vérifier. Retrouver les mêmes chiffres montre que la règle est bien recopiée, pas que la règle ou la source est
+juste. La CI n'utilise que 48 sites réels, extraits par `scripts/make_dbt_sample.py`.
+
 ## Analyse et cartes (package R `decarbo`)
 
 Prérequis : R ≥ 4.6. Le package lit `data/curated/*.parquet` et calcule les indicateurs, les trajectoires,

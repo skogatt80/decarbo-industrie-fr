@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_site_emissions_yearly
+    description: Série annuelle retenue pour chaque site, une seule source par site.
+    columns:
+      - name: site_id
+        description: Site émetteur.
+        data_tests: [not_null]
+      - name: year
+        description: Année d'émission.
+        data_tests: [not_null]
+      - name: emission_source
+        description: "`eu_ets` pour un site ETS, `irep_co2_total` sinon."
+      - name: emissions_t
+        description: Émissions du site cette année-là, en tonnes de CO₂e.
+        data_tests: [not_null]
