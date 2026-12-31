@@ -31,3 +31,11 @@ Thumbs.db
 desktop.ini
 .DS_Store
 ~$*.xlsx
+
+# dbt
+dbt/target*/
+dbt/logs/
+dbt/.user.yml
+dbt/dbt_packages/
+*.duckdb
+*.duckdb.wal

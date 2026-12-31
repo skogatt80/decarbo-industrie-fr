@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: stg_sites
+    description: Identité, localisation et classement des sites, tels que construits en Python.
+    columns:
+      - name: site_id
+        description: Code AIOT sur 10 chiffres, ou `eutl-<id>` sans permis numérique.
+        data_tests: [not_null, unique]
+      - name: site_name
+        description: Nom du site (IREP, sinon Géorisques, sinon EU ETS).
+      - name: commune
+        description: Commune du site.
+      - name: department
+        description: Code du département ; nul si le site n'est pas localisé.
+      - name: region_code
+        description: Code INSEE de la région ; nul si le site n'est pas localisé.
+      - name: filiere
+        description: Filière industrielle.
+        data_tests: [not_null]
+      - name: perimeter
+        description: Périmètre du site ; nul hors du périmètre suivi.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["TOP 50 national", "TOP régional", "Industriel soumis à l''ETS", "Hors ETS"]
+      - name: is_ets
+        description: Vrai si le site a au moins une installation couverte par l'EU ETS.
+        data_tests: [not_null]
+      - name: lon
+        description: Longitude WGS84.
+      - name: lat
+        description: Latitude WGS84.
+
+  - name: stg_emissions
+    description: Émissions déclarées ou vérifiées, sans agrégation.
+    columns:
+      - name: emission_id
+        description: Clé technique (site, source, enregistrement, année).
+        data_tests: [not_null, unique]
+      - name: site_id
+        description: Site émetteur.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_sites'), field: site_id}
+      - name: emission_source
+        description: Source de la valeur. EU ETS et IREP se recoupent, elles ne s'additionnent pas.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [eu_ets, irep_co2_total, irep_co2_fossil, irep_co2_biomass]
+      - name: source_id
+        description: Installation EU ETS, ou code AIOT pour l'IREP.
+      - name: year
+        description: Année d'émission.
+        data_tests: [not_null]
+      - name: emissions_t
+        description: Tonnes de CO₂e ; nul si exclu de l'ETS ou sous le seuil de déclaration.
+      - name: emission_status
+        description: Statut de la valeur.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [verified, excluded, declared, below_threshold]
+
+  - name: stg_allocations
+    description: Quotas gratuits EU ETS, une ligne par installation et par année.
+    columns:
+      - name: allocation_id
+        description: Clé technique (installation, année).
+        data_tests: [not_null, unique]
+      - name: site_id
+        description: Site de l'installation.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_sites'), field: site_id}
+      - name: installation_id
+        description: Identifiant de l'installation dans le registre EU ETS.
+      - name: year
+        description: Année d'allocation.
+        data_tests: [not_null]
+      - name: free_allocation_t
+        description: Quotas gratuits en tonnes (allocation, réserve et transitoire).
