@@ -21,3 +21,13 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       - run: uv sync --frozen --group dbt
       - run: uv run --group dbt dbt build --project-dir dbt --profiles-dir dbt
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose -f orchestration/compose.yml build --quiet
+      # Fails on any import error of the DAG; no run, hence no download
+      - run: >-
+          docker run --rm -v ./orchestration/dags:/opt/airflow/dags:ro decarbo-airflow:local
+          python /opt/airflow/dags/decarbo_pipeline.py
+      - run: docker run --rm decarbo-airflow:local /opt/decarbo/.venv/bin/decarbo --help

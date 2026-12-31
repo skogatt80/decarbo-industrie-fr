@@ -59,6 +59,15 @@ class Settings:
     def warehouse_path(self) -> Path:
         return self.data_dir / "warehouse.duckdb"
 
+    @property
+    def marts_path(self) -> Path:
+        """DuckDB file written by dbt (dbt/profiles.yml)."""
+        return self.data_dir / "marts.duckdb"
+
+    @property
+    def export_dir(self) -> Path:
+        return self.data_dir / "export"
+
     @classmethod
     def from_env(cls) -> Settings:
         settings = cls()

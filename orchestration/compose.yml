@@ -1,0 +1,30 @@
+# Learning setup, not a production deployment: `airflow standalone` runs every Airflow
+# component in one container, on SQLite.
+name: decarbo-airflow
+
+services:
+  airflow:
+    build:
+      context: ..
+      dockerfile: orchestration/Dockerfile
+    image: decarbo-airflow:local
+    command: standalone
+    init: true
+    ports:
+      - "127.0.0.1:${AIRFLOW_PORT:-8080}:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # One task at a time: less memory, and a single writer for DuckDB.
+      AIRFLOW__CORE__PARALLELISM: "1"
+      # 1 = use the files already in data/airflow/raw, no download.
+      DECARBO_OFFLINE: ${DECARBO_OFFLINE:-}
+    volumes:
+      # Airflow database, logs and the admin password generated on the first start.
+      - airflow-home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      # Separate from data/curated, which the Shiny app reads. prive/ is never mounted.
+      - ../data/airflow:/opt/decarbo/data
+    mem_limit: 4g
+
+volumes:
+  airflow-home:
